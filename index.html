@@ -259,7 +259,8 @@
       <span id="themeLabel">THEME: LIGHT</span>
     </button>
   </div>
-  <p class="stamp">Interactive front end over the frozen v0.6 dataset, published 2026-12-05. Water-source overlay checked 11 August 2026. <a href="https://doi.org/10.5281/zenodo.21318960" target="_blank" rel="noopener noreferrer">DOI 10.5281/zenodo.21318960</a>. CC BY 4.0.</p>
+  <p class="stamp">Interactive front end over the frozen v0.7 dataset, published 2026-12-22. Water-source overlay checked 11 August 2026. <a href="https://doi.org/10.5281/zenodo.21318960" target="_blank" rel="noopener noreferrer">DOI 10.5281/zenodo.21318960</a>. CC BY 4.0.</p>
+  <p class="stamp">New in version 0.7, kept apart from the index: <a href="https://github.com/NMAIResearch/ai-water-tracker/blob/main/AI_Water_Tracker_2026-08-08.md#company-figures-for-one-ai-question" target="_blank" rel="noopener noreferrer">what OpenAI, Google and Mistral AI publish about one AI question</a>. <a href="per_question_figures.csv" download>Take the data file (CSV)</a>.</p>
 
   <div class="notice"><strong>Interactive, not live metering.</strong> The source reports are periodic and non-standardised. The WCI uses total withdrawal regardless of source. Potable, reclaimed, surface-water and groundwater labels appear only where the source ledger supports them; all other rows remain unknown.</div>
 
@@ -362,7 +363,7 @@
 
   <footer class="foot">
     <p><strong>Reproducibility.</strong> <code>build_tool.py</code> embeds <code>sites.csv</code> and the conservative <code>water_source_evidence.csv</code> overlay into this file. The page makes no network request after loading.</p>
-    <p><strong>Disclosure.</strong> The research question, method, source judgements and final decisions are the author's. Anthropic models assisted with earlier research and drafting. OpenAI GPT-5.6 Sol assisted with this interface. OpenAI and Anthropic are not neutral on AI data-centre buildout; the full conflict statement and sources are in the <a href="AI_Water_Tracker_2026-08-08.md">working note</a>. Independent review remains required.</p>
+    <p><strong>Disclosure.</strong> The research question, method, source judgements and final decisions are the author's. Anthropic models assisted with earlier research and drafting. OpenAI GPT-5.6 Sol assisted with this interface. Claude Opus 5.6 made the changes for version 0.7. OpenAI and Anthropic are not neutral on AI data-centre buildout; the full conflict statement and sources are in the <a href="AI_Water_Tracker_2026-08-08.md">working note</a>. Independent review remains required.</p>
     <p>NMAI Research, ORCID 0009-0003-4213-7769. Licensed CC BY 4.0.</p>
   </footer>
   <noscript><p class="noscript">JavaScript is required for filtering and charts. The complete source data remain available in <a href="sites.csv">sites.csv</a>.</p></noscript>
@@ -814,6 +815,8 @@ const DATA = [
 ];
 /* DATA-END */
 
+// An index below 0.1 is shown with two significant figures, so that no site reads as zero.
+const showIndex = value => value < 0.1 ? String(Number(value.toPrecision(2))) : value.toFixed(2);
 const METRICS = {
   wci: {
     title: "Recomputed Water Consumption Impact",
@@ -821,7 +824,7 @@ const METRICS = {
     note: "Recomputed dimensionless peak consumptive draw as a share of host utility capacity.",
     unit: "",
     value: (row, year) => row[year].wci,
-    display: value => value === null ? "No data" : value.toFixed(2)
+    display: value => value === null ? "No data" : showIndex(value)
   },
   withdrawal: {
     title: "Average water withdrawal",
@@ -919,7 +922,7 @@ function showDetail(row) {
     '<dl>' +
       '<dt>Selected view</dt><dd>' + escapeHTML(yearLabel + ", " + METRICS[state.metric].title) + '</dd>' +
       '<dt>Displayed value</dt><dd><strong>' + escapeHTML(displayMetric(row)) + '</strong></dd>' +
-      '<dt>Cited seed WCI</dt><dd>' + (state.year === "fy2024" && row.reported_wci_2024 !== null ? row.reported_wci_2024.toFixed(2) : "Not applicable") + '</dd>' +
+      '<dt>Cited seed WCI</dt><dd>' + (state.year === "fy2024" && row.reported_wci_2024 !== null ? showIndex(row.reported_wci_2024) : "Not applicable") + '</dd>' +
       '<dt>Withdrawal</dt><dd>' + (selected.withdrawal === null ? "No update" : selected.withdrawal.toFixed(3).replace(/0+$/, "").replace(/\.$/, "") + " ML/day") + '</dd>' +
       '<dt>Consumption</dt><dd>' + (selected.consumed === null ? "No update" : selected.consumed.toFixed(3).replace(/0+$/, "").replace(/\.$/, "") + " ML/day") + '</dd>' +
       '<dt>Cooling</dt><dd>' + escapeHTML(row.cooling.replace("_", " ")) + '</dd>' +

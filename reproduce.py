@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """reproduce.py - open, reproducible referee for data-centre water burden.
 
-Rebuilds Ren et al.'s Water Consumption Impact index (WCI) from public per-site
+Rebuilds Akinade et al.'s Water Consumption Impact index (WCI) from public per-site
 inputs and ships the code the framework paper (arXiv 2606.21760) does not.
 
     WCI = C_peak / K = (W/K) * r * PF
@@ -42,7 +42,7 @@ Usage:
 
 Exit code is 1 whenever a row is flagged, and whenever a row lacks its cited WCI:
 such a row is listed apart, is not compared and never counts as reproduced. On the
-seed as shipped one row is flagged: Henderson, at 21 per cent, because Ren et al.
+seed as shipped one row is flagged: Henderson, at 21 per cent, because Akinade et al.
 print its WCI as 0.002, to one significant figure, and the recomputed value is 0.0016.
 
 AI assistance for the current release includes OpenAI Codex. Earlier editions credit
@@ -121,7 +121,7 @@ def print_source_splits(site_table, sites):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description="Reproduce Ren et al. WCI, open.")
+    ap = argparse.ArgumentParser(description="Reproduce Akinade et al. WCI, open.")
     ap.add_argument("--csv", default="sites.csv")
     ap.add_argument("--tol", type=float, default=DEFAULT_TOL,
                     help="relative tolerance for the reproduction check")
@@ -203,7 +203,7 @@ def main(argv=None):
           % (", ".join("%s %s" % (row.get("operator"), row.get("location"))
                        for row in no_cite) or "none"))
 
-    # Layer 1b: vintage movement. Layer 1 above reproduces Ren et al. against the FY2024
+    # Layer 1b: vintage movement. Layer 1 above reproduces Akinade et al. against the FY2024
     # inputs they used, and stays on FY2024 for that reason. This layer recomputes the same
     # index on FY2025 inputs from the operator's own report and reports the change. Only
     # rows carrying W_d_2025_ML_d participate. Rows tagged planning_not_measured are

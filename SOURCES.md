@@ -1,6 +1,6 @@
 # Sources: AI Data-Centre Water Tracker
 
-*Parts of this report were artificially generated with AI assistance. The author read and approved the accompanying article for publication. The model and harness details appear under Conflict of interest and scope.*
+*Parts of this report were artificially generated with AI assistance. The author read and approved the accompanying article for publication on 22 December 2026. The model and harness details appear under Conflict of interest and scope.*
 
 Every input in `sites.csv` is named here and tagged by the standing of its source, so a
 reader can change an input, re-run `reproduce.py`, and see the index move. The point is
@@ -10,7 +10,7 @@ open recomputation rather than author trust.
 
 - **primary**, operator environmental report, utility filing or open-records release, or
   government data (USGS, USBR, EIA).
-- **framework_secondary**, taken from Ren et al.'s tables pending primary verification.
+- **framework_secondary**, taken from Akinade et al.'s tables pending primary verification.
 - **planning_not_measured**, a contracted, projected or full-buildout figure for a site that
   is not operating. Excluded from any measured reading of the index.
 
@@ -38,7 +38,7 @@ repository uses these names.
 
 ## Seed
 
-All ten rows originate in Ren et al., "AI Data Centers and the Water Use Feedback Loop",
+All ten rows originate in Akinade et al., "AI Data Centers and the Water Use Feedback Loop",
 arXiv 2606.21760, 19 June 2026, Table 6 with capacity values from Supplementary Table S5.
 The seed set is inherited from that paper rather than author-selected, which removes site
 selection as a bias vector. Figures below are the verification of that seed, not a copy of it.
@@ -60,7 +60,7 @@ selection as a bias vector. Figures below are the verification of that seed, not
 
 ## Inputs that are not site measurements
 
-- **Consumptive ratio on every non-Google row.** r = 0.77 is an assigned default, from Ren
+- **Consumptive ratio on every non-Google row.** r = 0.77 is an assigned default, from Akinade
   et al.'s footnote b and a weighted mean in Han et al., not a measurement at Meta,
   Microsoft, xAI or Botetourt.
 - **Peaking factors.** None is a site measurement. The values carried in `sites.csv` are
@@ -142,6 +142,20 @@ contested for multi-use reservoirs, which is why The Dalles' high EWIF is a band
 a point. PUE is fixed at 1.2 in the code. And WUE is a class estimate per cooling type, not
 a site measurement, and it is the input the band is most sensitive to.
 
+## Company figures for one AI question
+
+These figures stand apart from the index. `reproduce.py` does not read them. Each row of
+`per_question_figures.csv` names its place in the source and quotes the source. Where a company
+prints two values, the row has both. The files were saved on 15 and 22 December 2026, and each
+row has the SHA-256 of its file. Microsoft is named in the paper and is not in the data file.
+
+- Chun, Donnelly, Mohammad and Gaubert (OpenAI, 9 December 2026), [Inference Water and Energy Use](https://cdn.openai.com/pdf/inference-energy-and-water-use.pdf).
+- OpenAI (9 December 2026), [post on water and electricity](https://openai.com/index/how-much-water-and-electricity-does-ai-use/).
+- Elsworth et al. (Google, 2025), [Measuring the environmental impact of delivering AI at Google Scale](https://arxiv.org/abs/2508.15734v1), arXiv 2508.15734v1.
+- Mistral AI (22 July 2025), [Our contribution to a global environmental standard for AI](https://mistral.ai/news/our-contribution-to-a-global-environmental-standard-for-ai/).
+- Microsoft (15 June 2026), [Scaling AI with 8 to 20x energy efficiency](https://www.microsoft.com/en-us/microsoft-cloud/blog/2026/06/15/scaling-ai-with-8-to-20x-energy-efficiency/).
+- The study behind Microsoft’s post: Oviedo et al. (2026), Joule, read here as [arXiv 2509.20241v2](https://arxiv.org/abs/2509.20241v2) of 9 June 2026.
+
 ## Empirical and methodological anchors
 
 - Morrison, Na, Fernandez, Dettmers, Strubell and Dodge (2025), "Holistically Evaluating the
@@ -190,6 +204,7 @@ estimates rather than site measurements, and are tagged as such in `sites.csv`.
 
 ## Version history
 
+- **v0.7 (2026-12-22).** Added the section on company figures for one AI question, with its data file. The paper cited as “Ren et al.” in version 0.6 is now cited as Akinade et al., after its first author. The figures and findings of version 0.6 are unchanged.
 - **v0.6 (2026-12-05).** Corrected the capacity and cited-index columns. See the working note's correction notice for the scope and its sources.
 - **v0.5 (8 August 2026).** Disclosure and presentation only. The first-exposure
   wording points to the conflict-of-interest section without naming a vendor. The
@@ -212,6 +227,19 @@ estimates rather than site measurements, and are tagged as such in `sites.csv`.
 
 The research question, method, source selection and analytical judgements are the author’s. AI tools assisted with data transcription, calculations, drafting and source checks. The providers have commercial interests in data-centre infrastructure. Google also operates sites in this study.
 
+For version 0.7, the author chose the three companies and decided which figures the tables hold. A Google model built the first table of figures. Anthropic models checked it against the sources, made the data file from it and wrote the new section. An OpenAI model assessed an earlier set of statements against source passages. A separate run of that model reviewed the revised statements, the changed text, the data file and Mistral’s two pictures. Both readings assessed the published material. They did not verify the companies’ own measurements. A further OpenAI run reviewed the passages changed after those readings, together with the revised data file and the earlier findings.
+
+OpenAI’s model reviewed figures published by its maker and by competitors. Google’s model helped to prepare a table with Google’s own figures. Google also supplied data for OpenAI’s report. Anthropic competes with all three companies in the tables.
+
+| Provider, version 0.7 | Model versions | Harness | Harness version |
+| --- | --- | --- | --- |
+| Anthropic | Claude Opus 5.6 (new section, data file) | Claude Code | 2.1.355 (project decision record) |
+| Anthropic | Claude Opus 5.5 (checks of the table) | Claude Code | Unrecorded |
+| Google | Gemini 4 Neon (first table) | Antigravity | 1.5.31 (project decision record) |
+| OpenAI | GPT-6.3-Astra (the three outside readings) | Codex | 0.179.0 (run records) |
+
+The rest of the report was prepared for version 0.6 with the tools below.
+
 | Provider | Model versions | Harness | Documented workstation build |
 | --- | --- | --- | --- |
 | Anthropic | Claude Opus 5.5 and Claude Fable 5.2 (coordination) | Claude Code | 2.1.332 to 2.1.336 |
@@ -224,6 +252,6 @@ The Claude Code range starts with a retained November installation. Codex and An
 
 Earlier editions credit Anthropic Opus 4.8 to 5.0 for v0 through v0.4 and OpenAI GPT-5.6 Sol for v0.5.
 
-The Verification section identifies the source of each input. The script checks the reconstructed index against Ren et al.’s cited values. The FY2025 estimates, off-site shares and hydropower flags depend on the inputs and assumptions described in the report. Errors may remain in the text or code. This independent research carries no warranty under CC BY 4.0 and offers no investment advice.
+The Verification section identifies the source of each input. The script checks the reconstructed index against Akinade et al.’s cited values. The FY2025 estimates, off-site shares and hydropower flags depend on the inputs and assumptions described in the report. Errors may remain in the text or code. This independent research carries no warranty under CC BY 4.0 and offers no investment advice.
 
 Provider statements on infrastructure interests. [Anthropic’s compute agreement](https://www.anthropic.com/news/higher-limits-spacex) and [OpenAI’s Stargate announcement](https://openai.com/index/stargate-advances-with-partnership-with-oracle/).
