@@ -1,8 +1,6 @@
 # Sources: AI Data-Centre Water Tracker
 
-*AI disclosure: parts of this text were artificially generated with AI assistance
-and reviewed by the author. The models, and the conflicts they create, are named
-in the Conflict of interest and scope section.*
+*Parts of this report were artificially generated with AI assistance. The author read and approved the accompanying article for publication. The model and harness details appear under Conflict of interest and scope.*
 
 Every input in `sites.csv` is named here and tagged by the standing of its source, so a
 reader can change an input, re-run `reproduce.py`, and see the index move. The point is
@@ -19,8 +17,24 @@ open recomputation rather than author trust.
 Each row of `sites.csv` carries these tags in two columns. `motive_tier` holds the standing
 above and is the only tag `reproduce.py` reads, because it drives the planning exclusions.
 `source_tag` is a short label for the document the row rests on, for example
-`google_fy2024_verified`, `utility_openrecords_2024_verified` or
+`google_fy2024_verified`, `google_fy2024_reclaimed_verified` or
 `contracted_2MGD_NOT_operational`.
+
+## The sets, named once
+
+`reproduce.py` decides which rows enter each set, from the `motive_tier` column and the
+FY2025 columns of `sites.csv`; these words follow the program, and every file of this
+repository uses these names.
+
+- **The planning rows**: the three rows tagged `planning_not_measured`
+  (Lebanon, Wisconsin and Botetourt). They enter neither Layer 1b range.
+- **The secondary range row**: Memphis, tagged `framework_secondary` and carried as a
+  range. No FY2025 figure for it was found in the sources this tracker holds.
+- **The operator-updated rows**: the six rows with a fresh FY2025 operator value
+  (Council Bluffs, Mayes, The Dalles, Douglas, Midlothian and Henderson), all tagged `primary`.
+- **The non-planning set**: every row that is not a planning row, seven rows, the
+  six operator-updated rows and the secondary range row. Both Layer 1b ranges are
+  taken over this set; in FY2025 the secondary range row is held at its FY2024 value.
 
 ## Seed
 
@@ -33,16 +47,16 @@ selection as a bias vector. Figures below are the verification of that seed, not
 
 | Site | Withdrawal and consumptive ratio | Tier |
 |---|---|---|
-| Google, Council Bluffs IA | Google 2025 Environmental Report (FY2024), 3.9 M gal/d withdrawn and 2.8 M consumed, r 0.718; 2026 report (FY2025) 1,746.4 M gal/yr, r 0.7707 | primary |
+| Google, Council Bluffs IA | Google 2025 Environmental Report (FY2024), 1,410.3 M gal/yr withdrawn and 1,010.2 M consumed, r 0.7163; 2026 report (FY2025) 1,746.4 M gal/yr, r 0.7707 | primary |
 | Google, The Dalles OR | Google 2025 Environmental Report (FY2024), 461.1 M gal/yr withdrawn, 361.4 M consumed, r 0.784; 2026 report (FY2025) 654.3 M gal/yr, r 0.7168 | primary |
 | Google, Douglas Co. GA | Google 2025 Environmental Report (FY2024), 366 M gal evaporated on roughly 440 M withdrawn, r 0.826; 2026 report (FY2025) 440.6 M gal/yr, r 0.8332. Site runs on reclaimed wastewater | primary |
 | Google, Midlothian TX | Google 2025 Environmental Report (FY2024), 182.3 M gal consumed on 221 M withdrawn, r 0.825 | primary |
-| Google, Henderson NV | Google 2025 Environmental Report (FY2024), 359.9 M gal withdrawn, 152.5 discharged, 207.4 consumed, r 0.5763; 2026 report (FY2025) 401.7 / 162.3 / 239.4 M gal, r 0.5960. Corroborated by City of Henderson open records, 352 M gal in 2024 | primary |
-| Google, Mayes Co. OK | Utility open records for the MidAmerica Industrial Park intake on the Neosho River, July 2024 to June 2025, roughly 1.1 B gal/yr withdrawn against roughly 253 M gal discharged, r 0.73 to 0.77 | primary |
+| Google, Henderson NV | Google 2025 Environmental Report (FY2024), 359.9 M gal withdrawn, 152.5 discharged, 207.4 consumed, r 0.5763; 2026 report (FY2025) 401.7 / 162.3 / 239.4 M gal, r 0.5960. The Las Vegas Review-Journal reported 352 million gallons for 2024 "according to data obtained from the city of Henderson through a public records request" (5 December 2025); its report of 18 July 2025 calls the figure "estimated water use". The Desert Research Institute's report (Henzl and McKenna, January 2026, updated November 2026) gives about 636 acre-feet consumed in 2024, citing (Google, 2025; Cleanview, 2026); that is Google's 207.4 M gal of consumption in acre-feet (207.4 million US gallons at 325,851.43 gallons per acre-foot is 636.5 acre-feet), not an independent observation | primary |
+| Google, Mayes Co. OK | Google 2025 Environmental Report (FY2024) and 2026 report (FY2025), whose site water schedules give this row's withdrawal and consumptive ratio. The Frontier, 23 February 2026, which says it "obtained Google's water usage from July 1, 2024, to June 30, 2025, through an open records request" and that "water utility records show" more than 1.1 billion gallons used in one year, with about 253 million gallons discharged to the Neosho River; water drawn through the MidAmerica Industrial Park; the operator's two reports give r 0.7518 for FY2024 (833.2 of 1,108.3 M gal) and 0.7743 for FY2025 (1,081.4 of 1,396.7 M gal) | primary |
 | Microsoft, Wisconsin | City of Racine, Office of the City Attorney, release letter for public records request PR2025-343, 17 September 2025, describing "estimated water use data" for a campus "currently under construction". The released data table is unpublished; the figures come from Wisconsin Public Radio and Wisconsin Examiner, both 17 September 2025 | planning_not_measured |
 | Meta, Lebanon IN | Daily Journal and Indiana Capital Chronicle, 11 to 12 February 2026, for a February 2026 construction start. Circulating water figures are the Citizens-Lebanon supply ramp for the whole LEAP district, 2 MGD in 2027 to 25 MGD by 2031, not a Meta requirement | planning_not_measured |
 | Google, Botetourt Co. VA | Western Virginia Water Authority agreement, October 2025, a contracted 2 MGD reservation rising to a potential 8 MGD for a campus not operating until roughly 2028. Reported by Cardinal News, Virginia Business and a Roanoke Rambler records request | planning_not_measured |
-| xAI, Memphis TN | Protect Our Aquifer for current draw of roughly 0.81 MGD from the Memphis Sand Aquifer; Memphis Light, Gas and Water for a committed 1.3 MGD; up to 3.7 MGD requested across two sites. Carried as a band rather than a point | framework_secondary |
+| xAI, Memphis TN | The cited paper's 1 MGD (3.79 ML/d) at current operations, which its Table 6 attributes to Protect Our Aquifer. The Verification table also names Memphis Light, Gas and Water. No record of the site's other reported quantities is retained with this version, so none is carried. The tag `ren_seed_W_in_primary_range_multisite` identifies this secondary range row. Carried as a range row rather than a measured point | framework_secondary |
 
 ## Inputs that are not site measurements
 
@@ -57,8 +71,10 @@ selection as a bias vector. Figures below are the verification of that seed, not
   1.8 L/kWh evaporative and 0.2 closed-loop, assigned from the cooling type established per
   site. Not metered.
 - **EWIF, grid electricity-water intensity.** A grid-average bound, never a per-facility
-  meter. The low and high bands are class estimates set from each region's generation mix,
-  and are the values carried in `sites.csv`:
+  meter. The definition is Siddik et al.'s (Layer 3 below); the low and high bands are this
+  tracker's class assumptions, one per grid class, labelled by the generation type in the
+  Basis column, and are the values carried in `sites.csv`; no generation-mix calculation
+  behind them is bound:
 
   | Grid region | EWIF band, L/kWh | Basis |
   |---|---|---|
@@ -75,19 +91,33 @@ selection as a bias vector. Figures below are the verification of that seed, not
 A site is flagged only where it draws from a reservoir that also feeds hydropower and that
 reservoir carries a primary drought or streamflow signal.
 
-- **Henderson NV.** USBR Lower Colorado 24-Month Study, June 2026, Most Probable, projects
-  Lake Mead at about 1,037 feet on 31 December 2026, roughly 192 feet below full pool.
-  Hoover Dam's effective generating capacity is head-dependent, so the same drought is a
-  water shock and a power-price shock.
-- **The Dalles OR.** USGS gauge 14105700 shows the Columbia running near 54 per cent of
-  normal in mid-2026, feeding a 1.8 GW USACE project marketed by the Bonneville Power
-  Administration. The Columbia is a far more resilient system than the Colorado with no
-  minimum-power-pool threat, so this is a directional mechanism rather than acute stress.
+- **Henderson NV.** USBR 24-Month Study, August 2026, Most Probable (Lake Powell release
+  scenarios of 6 and 7 maf), projects Lake Mead at about 1,035 feet on 31 December 2026
+  and at about 1,012 (6 maf) or 1,023 feet (7 maf) on 31 December 2027. Reclamation's
+  Upper Colorado 24-Month Study page, read on 26 November 2026, also lists reports for
+  September, October and November in the same two release scenarios; they are not used
+  here, because the August study is the one used for the initial 2027 operating
+  determinations under the 2027-2028 Operating Guidelines. Under section 5.3.A of the
+  2027-2028 Operating Guidelines (August 2026), a shortage condition governs Lake Mead in
+  2027: 6.25 maf is apportioned to the Lower Division States, 1.25 maf below a Normal
+  Condition, with Nevada at 250,000 af, 50,000 af less, if the applicable Lower Basin
+  implementing agreement is executed. The same study's Hoover Dam table
+  projects static head and generation capacity beside Lake Mead's elevation, so the same
+  drought bears on water supply and hydropower at one dam; a power-price effect is named
+  here as a mechanism only, with no price record behind it.
+- **The Dalles OR.** USGS gauge 14105700 records the Columbia at The Dalles, and the site's
+  grid region is the Columbia River system, coded in the EWIF table above as hydropower
+  dominated. No record retained with this version gives the river's flow against its
+  normal, the rating of The Dalles Dam or how its power is sold, so the coupling is kept as
+  a qualitative mechanism, with no number on its size and no claim of acute stress.
 - **Superseded figure.** An earlier projection that Glen Canyon Dam would breach its
-  3,490-foot minimum power pool by about August 2026 is retired. The current Upper Colorado
-  24-Month Study Most Probable run holds Lake Powell near 3,504 feet at year-end 2026, with
-  Reclamation committed to avoiding a decline below 3,500 feet, despite water-year 2026
-  inflow at 34 per cent of average.
+  3,490-foot minimum power pool by about August 2026 is withdrawn; no source for it is
+  retained, so only its withdrawal is stated, and the 3,490-foot line is the minimum power
+  pool that the 2027-2028 Operating Guidelines name. The August 2026 Upper
+  Colorado 24-Month Study Most Probable runs hold Lake Powell near 3,514 feet at year-end
+  2026, with the 2027-2028 Operating Guidelines designed to protect a minimum of 3,500
+  feet by first seeking to maintain 3,510 feet, despite a water-year 2026 inflow forecast
+  of 37 per cent of average.
 
 ## Layer 3, the relocation ledger
 
@@ -95,8 +125,9 @@ Off-site share = PUE x EWIF / (WUE + PUE x EWIF), with PUE fixed at 1.2. The sha
 independent of a site's absolute energy use, so no per-site megawatt figure is required.
 
 EWIF is anchored on Siddik, Shehabi and Marston (2021), Environmental Research Letters 16
-064017, doi:10.1088/1748-9326/abfba1: a US mean of about 5.1 L/kWh including hydropower
-reservoir evaporation, with a range from 0 to roughly 85 L/kWh by region.
+064017, doi:10.1088/1748-9326/abfba1, for its definition: the water consumed per unit of
+electricity generated. The numerical bands carried here are this tracker's class
+assumptions, set out above; they are not taken from that paper.
 
 **The direction holds and the band does not.** Evaporative sites relocate roughly 35 to 91
 per cent off-site and closed-loop sites roughly 92 to 95 per cent, rounded from a computed
@@ -127,11 +158,12 @@ a site measurement, and it is the input the band is most sensitive to.
 
 ## Known limits
 
-- Three rows are planning figures and one is a range. All four are flagged, not trusted, and
-  none enters the measured set.
-- With those excluded the measured set is seven rows, six of them Google, so its behaviour
-  across two reporting years reflects one company's disclosure practice as much as the
-  sector's.
+- The three planning rows and the secondary range row are flagged, not trusted.
+  The planning rows enter neither Layer 1b range; the secondary range row enters the
+  non-planning set at its FY2024 value.
+- The non-planning set is seven rows, six of them Google's and all six of those
+  with a fresh FY2025 operator value, so its behaviour across two reporting years reflects
+  one company's disclosure practice as much as the sector's.
 - EWIF is a class band per grid. A per-balancing-authority value would be a stronger basis;
   the LBL Water IMPACT Tool and the eGRID-region dataset (doi:10.1088/1748-9326/ab2daa)
   publish factors and code at that resolution.
@@ -146,16 +178,19 @@ a site measurement, and it is the input the band is most sensitive to.
 
 Every per-site withdrawal and consumptive ratio for the six Google rows is traced to
 Google's own environmental reports, FY2024 in the 2025 report and FY2025 in the 2026 report,
-both independently assured by EY. The Microsoft Wisconsin row is traced to the City of
+whose site water figures EY reviewed under limited assurance. The Microsoft Wisconsin row is traced to the City of
 Racine release letter for public records request PR2025-343. Botetourt, Lebanon and Memphis
-rest on contract documents and reporting rather than an operator's assured disclosure, which
-is why all three are excluded from the measured set. Reservoir and streamflow figures come
+rest on contract documents and reporting rather than an operator's assured disclosure.
+Botetourt and Lebanon, with Wisconsin, are the planning rows and enter neither Layer 1b
+range; Memphis is the secondary range row and enters the non-planning set at its FY2024
+value. Reservoir and streamflow figures come
 from the USBR 24-Month Study and USGS gauge 14105700. The EWIF bands, the WUE class values,
 the peaking factors and the consumptive ratios assigned to non-Google operators are
 estimates rather than site measurements, and are tagged as such in `sites.csv`.
 
 ## Version history
 
+- **v0.6 (2026-12-05).** Corrected the capacity and cited-index columns. See the working note's correction notice for the scope and its sources.
 - **v0.5 (8 August 2026).** Disclosure and presentation only. The first-exposure
   wording points to the conflict-of-interest section without naming a vendor. The
   full disclosure names both assisting labs and links each infrastructure interest
@@ -175,36 +210,20 @@ estimates rather than site measurements, and are tagged as such in `sites.csv`.
 
 ## Conflict of interest and scope
 
-The research question, method, sourcing decisions and analytical judgements are
-the author's. Anthropic Opus 4.8-5.0 assisted with data retrieval, calculation,
-literature search and drafting across v0 through v0.4. OpenAI GPT-5.6 Sol
-assisted with the v0.5 disclosure and bundle revision. Parts of this text were
-artificially generated and were reviewed by the author before publication. Each
-assisting model is not always a neutral party to the subject matter.
+The research question, method, source selection and analytical judgements are the author’s. AI tools assisted with data transcription, calculations, drafting and source checks. The providers have commercial interests in data-centre infrastructure. Google also operates sites in this study.
 
-Anthropic states that it signed an agreement to use all of the compute capacity at
-SpaceX's Colossus 1 data centre (Anthropic, *"Higher usage limits for Claude and a
-compute deal with SpaceX"*, 6 May 2026,
-[anthropic.com/news/higher-limits-spacex](https://www.anthropic.com/news/higher-limits-spacex)).
-OpenAI and Oracle state that they entered an agreement to develop an additional
-4.5 GW of Stargate data-centre capacity in the United States (OpenAI, *"Stargate
-advances with 4.5 GW partnership with Oracle"*, 22 July 2025,
-[openai.com/index/stargate-advances-with-partnership-with-oracle](https://openai.com/index/stargate-advances-with-partnership-with-oracle/)). The author therefore treats neither lab as neutral on the
-buildout. All operators are scored the same way.
+| Provider | Model versions | Harness | Documented workstation build |
+| --- | --- | --- | --- |
+| Anthropic | Claude Opus 5.5 and Claude Fable 5.2 (coordination) | Claude Code | 2.1.332 to 2.1.336 |
+| OpenAI | GPT-6.2 Sol and GPT-6.2 Astra | Codex | 0.174.0 |
+| Google | Gemini 4 Neon | Antigravity | 1.5.24 |
 
-Guarantee: every measured claim is traced to the primary document named in the
-Verification note, and reproduce.py regenerates both tables from sites.csv.
-Modelled or estimated inputs are identified as such in the Verification note
-rather than presented as measurements. A reader can check this without
-trusting either party.
+Workstation snapshots from 2026-11-25 to 2026-12-05.
 
-What the author cannot guarantee: a language model's output can be wrong in ways
-that survive review. In prose the error is locally plausible and consistent in
-tone with what surrounds it; in code it simply runs, and a wrong constant or a
-mis-set filter still returns a clean number. Several methods have been deployed to
-mitigate this, including explicit instructions, internal red-teaming and cross-lab
-blindspot checks, but the author does not claim the review is exhaustive.
-Corrections are logged against the DOI when surfaced.
+The Claude Code range starts with a retained November installation. Codex and Antigravity were checked in the active sessions. Some earlier runs did not record their harness version.
 
-No warranty is offered beyond the terms of the CC BY 4.0 licence. Independent
-analysis and open-science documentation only, not investment advice.
+Earlier editions credit Anthropic Opus 4.8 to 5.0 for v0 through v0.4 and OpenAI GPT-5.6 Sol for v0.5.
+
+The Verification section identifies the source of each input. The script checks the reconstructed index against Ren et al.’s cited values. The FY2025 estimates, off-site shares and hydropower flags depend on the inputs and assumptions described in the report. Errors may remain in the text or code. This independent research carries no warranty under CC BY 4.0 and offers no investment advice.
+
+Provider statements on infrastructure interests. [Anthropic’s compute agreement](https://www.anthropic.com/news/higher-limits-spacex) and [OpenAI’s Stargate announcement](https://openai.com/index/stargate-advances-with-partnership-with-oracle/).

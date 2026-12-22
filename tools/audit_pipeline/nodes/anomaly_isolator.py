@@ -1,3 +1,4 @@
+# Release preparation used OpenAI Codex. The accompanying article lists the models and harnesses.
 """
 anomaly_isolator.py - Node C & D: Isolate anomalies, calculate deltas, and accumulate clean rows.
 Standard library only.

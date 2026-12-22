@@ -1,4 +1,6 @@
-# SQL analysis layer — AI Data-Centre Water Tracker
+# SQL analysis layer for the AI Data-Centre Water Tracker
+
+This guide accompanies an AI-assisted research article. The article records the models and harnesses used.
 
 The shaping half of a small BI project over the tracker's site data: filter, group,
 rank and split the sites in SQL, then present the same splits in a dashboard. This
@@ -7,10 +9,10 @@ layer is built on the same table separately.
 
 ## Data
 
-`ai_water_sites.csv` — 10 data-centre sites derived from the tracker's [`sites.csv`](../sites.csv),
+`ai_water_sites.csv` contains 10 data-centre sites derived from the tracker's [site table](../sites.csv),
 with the Water Consumption Impact index (`WCI`), cooling type, grid region, a
 measured-vs-planning `Status` flag, and the hydropower-coupling fields. Figures come
-from operator environmental reports and public reservoir data; see [`SOURCES.md`](../SOURCES.md).
+from operator environmental reports and public reservoir data; see [source ledger](../SOURCES.md).
 
 ## Run it
 
@@ -44,3 +46,11 @@ planning figures out of the measured totals, which is the same discipline the tr
 applies to its published Water Consumption Impact numbers.
 
 Licensed CC BY 4.0, consistent with the rest of the tracker.
+
+## Verification
+
+The companion dataset can be checked against `../sites.csv` and the source ledger. The bundled tests check the Power BI data against the tracker.
+
+## AI assistance, conflicts and limitations
+
+The accompanying article was prepared with AI assistance from Anthropic, OpenAI and Google. The providers have commercial interests in data-centre infrastructure. The dashboard uses the article’s reported inputs and modelling assumptions. Errors may remain in the data or code.

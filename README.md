@@ -5,9 +5,7 @@
 ![Python 3](https://img.shields.io/badge/python-3-blue.svg)
 ![No dependencies](https://img.shields.io/badge/dependencies-none%20(stdlib)-brightgreen.svg)
 
-*AI disclosure: parts of this text were artificially generated with AI assistance
-and reviewed by the author. The models, and the conflicts they create, are named
-in the Conflict of interest and scope section.*
+*Parts of this report were artificially generated with AI assistance. The author read and approved the accompanying article for publication. The model and harness details appear under Conflict of interest and scope.*
 
 An open, reproducible referee for data-centre water burden: the open-artifact
 version of the Ren et al. Water Consumption Impact index (WCI), extended with the
@@ -15,6 +13,24 @@ two couplings that framework leaves open. Bands and decompositions, not single
 scary numbers; every input named and motive-tagged.
 
     WCI = C_peak / K = (W/K) * r * PF
+
+## Correction
+
+All five deposited versions, 0, 0.2, 0.3, 0.4 and 0.5, carried host utility capacity
+values (K) and cited WCI values that do not match the paper they cite: the site
+tables of versions 0, 0.2 and 0.5 were read, and for versions 0.3 and 0.4 this rests on the
+checksum their records state, the same as version 0.5's. Against Ren et al., arXiv
+2606.21760v1, the capacity values differed from its Supplementary Table S5 in
+nine of ten rows at the old sheet's one decimal and in ten of ten compared exactly
+(Wisconsin's old 7.6 is the paper's 7.57 rounded), and the cited WCI from its Table
+S6 in ten of ten.
+This version takes both from those two tables, transcribed by code in
+`ren_tables_2606.21760v1.csv`; the withdrawal, consumptive ratio and peaking
+factor inputs already equalled the paper's Table 6 and are unchanged. Sites
+with a modelled WCI above 1: Council Bluffs and Botetourt before; Lebanon, a planning row on
+the cited paper's analytically derived inputs, now.
+Cited WCI span: 0.18 to 1.86 before, 0.002 to 1.34 now. The paper's
+correction notice gives the detail.
 
 ## Interactive explorer
 
@@ -36,16 +52,18 @@ hand-curated snapshot of non-standardised public disclosures.
 
 No installation, no dependencies: Python 3 standard library only. Change any input
 in `sites.csv` and re-run. The exit code is non-zero if any row fails the
-reproduction check. On the seed as shipped it is always non-zero: two of Ren
-et al.'s ten rows do not reproduce within tolerance, Mayes at 6% and Wisconsin
-at 22%, and those flags are part of the finding rather than a fault to be
-cleared.
+reproduction check or lacks its cited WCI; such a row is listed apart and never
+counted as reproduced. On the seed as shipped it is non-zero: one of Ren
+et al.'s ten rows, Henderson, does not reproduce within
+tolerance, at 21%, because the paper prints its WCI as
+0.002, to one significant figure, and the recomputed value
+is 0.0016.
 
     python3 reproduce.py --tol 0.03 # tighter reproduction tolerance
 
 ## Files
-- The working note (paper), v0.5, 8 August 2026. On Zenodo as
-  `AI_Water_Tracker_2026-08-08.pdf`, in this repository as the matching `.md`.
+- The working note (paper), v0.6, 2026-12-05. On Zenodo as
+  `AI-Water-Tracker-v0.6.pdf`, in this repository as the matching `.md`.
   [DOI 10.5281/zenodo.21318960](https://doi.org/10.5281/zenodo.21318960).
 - `sites.csv`: per-site inputs (operator, location, W, r, PF, K, grid, reservoir,
   dam, cooling, WUE, EWIF band), FY2024 and FY2025.
@@ -61,43 +79,52 @@ cleared.
 - `water_source_evidence.csv`: explicit source classifications only; omission
   means unknown rather than inferred.
 
-## Status (2026-08-08, v0.5)
-- Layer 1 (WCI reproduced + opened): working. 10 Ren seed sites load; 8/10
-  reproduce within 5%. Flagged: Microsoft/Wisconsin (22% off) and Google/Mayes
-  (6%, rounding) see SOURCES.md.
+## Status (2026-12-05, v0.6)
+- Layer 1 (WCI reproduced + opened): working. 10 Ren seed sites load; 9/10
+  reproduce within 5%. Flagged: Google/Henderson (21% off; the paper prints
+  its WCI as 0.002, to one significant figure).
 - Primary verification: 6/10 clean primary (all six Google sites, on
   withdrawal and consumptive ratio alike, across two reporting years).
-  3/10 caught as `planning_not_measured`, across three different operators:
-  Botetourt VA (contracted 2 MGD, online ~2028); Meta/Lebanon IN (construction
-  began Feb 2026, closed-loop, the circulating figures are LEAP-district pipeline
-  capacity not Meta's use); and Microsoft/Wisconsin, established by the City of
-  Racine's own release letter for records request PR2025-343, 17 September 2025,
-  which calls the material "estimated water use data" for a campus "currently
-  under construction". That is three of Ren's ten "sites" that are non-operational
-  planning numbers presented as measured, a finding rather than a cleanup.
-  1/10 corroborated as a range (xAI/Memphis: W in the 0.81-1.3 MGD current
-  band, 3.7 MGD requested ceiling; stays framework_secondary).
+  3/10 carried as `planning_not_measured`, across three different operators.
+  The tracker treats all three as planning inputs. For Meta/Lebanon IN the
+  paper uses an analytical recomputation and gives a phased buildout to 8 MGD
+  by 2031. For Botetourt VA it uses a 2 MGD permitted reservation as a
+  current-phase proxy for a facility still ramping. For Microsoft/Wisconsin it
+  uses a reported operating envelope. The City of Racine's release letter for
+  records request PR2025-343, 17 September 2025, concerns estimated water use
+  at a data center then under construction. No construction or in-service
+  report for these sites is retained with this version.
+  1/10 carried as a range (xAI/Memphis: the paper's 1 MGD, 3.79 ML/d, at
+  current operations; no other Memphis quantity has a retained record; stays
+  framework_secondary).
 - Layer 1b (second reporting year): NEW in v0.2. Layer 1 stays on FY2024
   because that is what reproduces Ren et al.; Layer 1b recomputes the same index
   on the operators' FY2025 reports with K and PF held constant, so only withdrawal
-  and consumptive ratio move. Five of the six primary sites rise 15.6% to 33.3%
-  in one reporting year; the measured range widens from 0.18-1.86 to 0.24-2.48.
+  and consumptive ratio move. Of the six sites with primary operator inputs,
+  five rise 15.6% to 33.3% in one reporting year; over the non-planning set of
+  seven rows the range widens from 0.0016-0.60 to 0.0018-0.80.
   Because the denominator is held constant, that is growth in draw against the
   same utility, not a re-estimate of the utility.
-- **Douglas Co. GA carries the method point.** Its total withdrawal is flat, down
-  0.8%, so its WCI does not move (0.418 to 0.419). Underneath the flat total the
+- **Douglas Co. GA carries the method point.** Its total withdrawal is nearly flat,
+  down 0.8%, and its WCI is 0.314 in both years at three decimals; before
+  rounding it rises 0.2% (N = 1 site). Underneath the flat total the
   potable municipal draw rose from 7.4 to 46.3 million gallons, up 526%, while
   reclaimed wastewater fell 9.7%. An index built on total withdrawal cannot see a
   sixfold rise in draw on drinking-water supply. Where an operator publishes the
   split it belongs in its own column. Eemshaven is the candidate second instance.
-- Layer 2 (hydropower coupling): ASSERTED on primary sources. Henderson =
-  STRONG (USBR Jun-2026 24-Month Study: Lake Mead ~1,037 ft end-2026,
-  head-dependent Hoover output). The Dalles = REAL but WEAKER (USGS 14105700:
-  Columbia ~54% of normal; 1.8 GW dam; a far more resilient system, no
-  min-power-pool threat). Correction banked: Glen Canyon is NOT projected to
-  breach min-power-pool in 2026 Most Probable (Powell ~3,504 ft > 3,490).
+- Layer 2 (hydropower coupling). Henderson's reservoir and generation projections
+  rest on the retained USBR records. The Dalles is a qualitative candidate with a
+  bound gauge identity and location. Henderson = STRONG by the tracker's own classification
+  (USBR Aug-2026 24-Month Study: Lake Mead ~1,035 ft end-2026; 2027 shortage
+  condition under the 2027-2028 Operating Guidelines; Hoover's estimated
+  effective generating capacity based on projected Lake Mead elevations). The
+  Dalles = REAL but WEAKER by the same classification (USGS 14105700 gauges the
+  Columbia at The Dalles; no record retained with this version gives its flow
+  against normal or the dam's rating, so the coupling stays qualitative). Correction banked: Glen Canyon is NOT projected to
+  breach min-power-pool in 2026 Most Probable (Powell ~3,514 ft > 3,490).
 - Layer 3 (on-site vs off-site relocation ledger): BUILT. Off-site share =
-  PUE*EWIF / (WUE + PUE*EWIF), a grid-average band per Siddik et al. 2021.
+  PUE*EWIF / (WUE + PUE*EWIF), with EWIF as Siddik et al. 2021 define it; the
+  numerical grid-average bands are this tracker's class assumptions.
   Finding: evaporative sites relocate ~35-91% of the footprint off-site;
   closed-loop sites relocate ~92-95%, rounded from a computed 91.5-94.7.
   "Closed-loop = near-zero water" MOVES the water to the grid, it does not
@@ -113,12 +140,12 @@ cleared.
 
 ## Honest ceilings
 - **Altitude is explicit per layer.** *Per-site* applies to the direct WCI (Layer 1,
-  6/10 primary-verified); the off-site relocated footprint (Layer 3) is a
-  grid-average bound, not a per-DC meter; the hydropower coupling (Layer 2) is a
-  cluster/reservoir-level flag. This is not, and does not claim to be, a metered
-  per-site off-site footprint.
-- **The measured set is small and concentrated.** With the three planning rows
-  excluded, seven sites remain and six of them are Google. The measured layer is
+  on primary operator inputs for 6/10 rows); the off-site relocated footprint
+  (Layer 3) is a grid-average bound, not a per-DC meter; the hydropower coupling
+  (Layer 2) is a cluster/reservoir-level flag. This is not, and does not claim to
+  be, a metered per-site off-site footprint.
+- **The non-planning set is small and concentrated.** With the three planning
+  rows excluded, seven rows remain and six of them are Google's. That set is
   close to a single-operator dataset, and its behaviour across two reporting years
   reflects one company's disclosure practice as much as it reflects the sector.
 - **"Reproducible" = open recomputation, not automated scraping.** `sites.csv` is
@@ -128,48 +155,26 @@ cleared.
   in `SOURCES.md` and tagged in the `motive_tier` column of `sites.csv`.
 - The 3 planning rows are flagged, not trusted; the reproduction check catches
   self-inconsistency only.
-- The hydropower coupling is a flagged mechanism + directional price transmission,
-  never a $/household forecast.
+- The hydropower coupling flags a possible regional power-price mechanism.
+  No price record is used and the tracker supplies no price forecast.
 
 ## Conflict of interest and scope
 
-The research question, method, sourcing decisions and analytical judgements are
-the author's. Anthropic Opus 4.8-5.0 assisted with data retrieval, calculation,
-literature search and drafting across v0 through v0.4. OpenAI GPT-5.6 Sol
-assisted with the v0.5 disclosure and bundle revision. Parts of this text were
-artificially generated and were reviewed by the author before publication. Each
-assisting model is not always a neutral party to the subject matter.
+The research question, method, source selection and analytical judgements are the author’s. AI tools assisted with data transcription, calculations, drafting and source checks. The providers have commercial interests in data-centre infrastructure. Google also operates sites in this study.
 
-Anthropic states that it signed an agreement to use all of the compute capacity at
-SpaceX's Colossus 1 data centre (Anthropic, *"Higher usage limits for Claude and a
-compute deal with SpaceX"*, 6 May 2026,
-[anthropic.com/news/higher-limits-spacex](https://www.anthropic.com/news/higher-limits-spacex)).
-OpenAI and Oracle state that they entered an agreement to develop an additional
-4.5 GW of Stargate data-centre capacity in the United States (OpenAI, *"Stargate
-advances with 4.5 GW partnership with Oracle"*, 22 July 2025,
-[openai.com/index/stargate-advances-with-partnership-with-oracle](https://openai.com/index/stargate-advances-with-partnership-with-oracle/)). The author therefore treats neither lab as neutral on the
-buildout. All operators are scored the same way. Reproducibility gives
-*calculation* transparency; it does not by itself remove seed-selection or
-imputation bias, so two guards: the 10 seed sites are Ren's Table 6, inherited
-from the framework paper, not author-chosen, and every estimate (WUE, EWIF band,
-planning-vs-measured tags) is named in `SOURCES.md` and tagged in `sites.csv`.
+| Provider | Model versions | Harness | Documented workstation build |
+| --- | --- | --- | --- |
+| Anthropic | Claude Opus 5.5 and Claude Fable 5.2 (coordination) | Claude Code | 2.1.332 to 2.1.336 |
+| OpenAI | GPT-6.2 Sol and GPT-6.2 Astra | Codex | 0.174.0 |
+| Google | Gemini 4 Neon | Antigravity | 1.5.24 |
 
-Guarantee: every measured claim is traced to the primary document named in the
-Verification note, and reproduce.py regenerates both tables from sites.csv.
-Modelled or estimated inputs are identified as such in the Verification note
-rather than presented as measurements. A reader can check this without
-trusting either party.
+Workstation snapshots from 2026-11-25 to 2026-12-05.
 
-What the author cannot guarantee: a language model's output can be wrong in ways
-that survive review. In prose the error is locally plausible and consistent in
-tone with what surrounds it; in code it simply runs, and a wrong constant or a
-mis-set filter still returns a clean number. Several methods have been deployed to
-mitigate this, including explicit instructions, internal red-teaming and
-cross-lab blindspot checks, but the author does not claim the review is
-exhaustive. Corrections are logged against the DOI when surfaced.
+The Claude Code range starts with a retained November installation. Codex and Antigravity were checked in the active sessions. Some earlier runs did not record their harness version.
 
-No warranty is offered beyond the terms of the CC BY 4.0 licence. Independent
-analysis and open-science documentation only, not investment advice.
+Earlier editions credit Anthropic Opus 4.8 to 5.0 for v0 through v0.4 and OpenAI GPT-5.6 Sol for v0.5.
+
+The Verification section identifies the source of each input. The script checks the reconstructed index against Ren et al.’s cited values. The FY2025 estimates, off-site shares and hydropower flags depend on the inputs and assumptions described in the report. Errors may remain in the text or code. This independent research carries no warranty under CC BY 4.0 and offers no investment advice.
 
 ## Citation
 NMAI Research (2026). *AI Data-Centre Water Tracker: an open, reproducible referee

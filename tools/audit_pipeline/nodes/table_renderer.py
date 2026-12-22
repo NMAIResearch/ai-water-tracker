@@ -1,3 +1,4 @@
+# Release preparation used OpenAI Codex. The accompanying article lists the models and harnesses.
 """
 table_renderer.py - Node E: Render empirical audit verification table.
 Complies with Rule 14 (numerator, denominator, N) and Rule 15 (baseline comparison).
@@ -23,7 +24,7 @@ def render_audit_markdown(ctx: DatasetAuditState) -> str:
         f"- **Clean Rows (Numerator/Denominator)**: {clean} of {total} ({clean_pct}%)",
         f"- **Flagged / Anomalous Rows**: {anomalous} of {total} ({anom_pct}%)",
         f"- **Reproduction Tolerance**: {int(ctx.tolerance * 100)}% relative error bound",
-        f"- **Baseline Comparison (Rule 15)**: Trivial baseline assumes 100% agreement across all rows; observed defect rate is {anomalous}/{total} ({anom_pct}%).",
+        f"- **Comparison with full agreement**: Trivial baseline assumes 100% agreement across all rows; observed defect rate is {anomalous}/{total} ({anom_pct}%).",
         "",
         "#### Summary Verification Table",
         "",

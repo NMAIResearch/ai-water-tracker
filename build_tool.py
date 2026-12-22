@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Release preparation used OpenAI Codex. The accompanying article lists the models and harnesses.
 """Build the self-contained GitHub Pages explorer from the frozen source files.
 
 The ten-site comparison remains defined by sites.csv. water_source_evidence.csv

@@ -1,30 +1,36 @@
 # AI Data-Centre Water Tracker: an open, reproducible referee for data-centre water burden
 
-**NMAI Research** (ORCID 0009-0003-4213-7769) · 8 August 2026 · v0.5 working note
+**NMAI Research** (ORCID 0009-0003-4213-7769) · 2026-12-05 · v0.6
 Repository: `sites.csv` + `reproduce.py` + `SOURCES.md` (stdlib Python, no dependencies) · CC BY 4.0
 
-*AI disclosure: parts of this text were artificially generated with AI assistance and reviewed by the author. The models, and the conflicts they create, are named in the Conflict of interest and scope section.*
+*Parts of this report were artificially generated with AI assistance. The author read and approved the article for publication. The model and harness details appear under Conflict of interest and scope.*
 
 ## Summary
 
-Ren et al. (arXiv 2606.21760, June 2026) define a Water Consumption Impact index (WCI) for AI data centres and apply it to ten sites, but release no code or data and leave two channels open: the coupling between a data centre and the hydropower on its grid, and the off-site relocation of water that "closed-loop" cooling produces. This note ships the open, reproducible version. It rebuilds the WCI from public inputs and checks each recomputed value against the published one; it adds a hydropower-coupling flag asserted on primary reservoir data; and it adds a relocation ledger that quantifies how much of a site's water footprint moves off-site into the electricity supply. The finding that motivates the exercise: closed-loop cooling does not remove water, it relocates the great majority of the footprint to the grid, roughly 92 to 95 per cent on the modelled inputs used here, with the direction holding across every plausible variation of them. Layer 1b adds a second reporting year. Recomputing the same index on the operators' FY2025 figures, with capacity and peaking held constant, moves five of the six primary-verified sites up by 15.6 to 33.3 per cent in a single year. The sixth is flat on total withdrawal and conceals the largest change in the set: its draw on potable municipal supply rose more than sixfold while its reclaimed supply fell.
+This tracker estimates a data centre’s peak daily water consumption as a share of the water its host utility can deliver. It reconstructs Ren et al.’s Water Consumption Impact index (WCI) for ten US sites and compares two reporting years for the six sites with operator-reported water figures.
 
-Figures are reported with their ranges where they are ranges: the off-site relocation shares are bands, and each per-site WCI is a single reproduced value sitting on an (r, PF) decomposition a reader can vary. Every input is named and motive-tagged. The contribution is the open recomputation and the source ledger, not automated data extraction.
+Five of the six sites saw the modelled index rise by 15.6 to 33.3 per cent between FY2024 and FY2025. At Douglas County, total withdrawal was nearly flat, but the municipal drinking-water draw rose more than sixfold as the facility used less reclaimed water. Both figures matter to the utility supplying the site.
+
+The tracker also identifies where water supply and hydropower share a reservoir and estimates the water consumed in generating electricity for cooling and computing. In the closed-loop cases, the electricity supply accounts for roughly 92 to 95 per cent of the modelled footprint under the stated assumptions.
+
+## Correction notice
+
+The host utility capacities and comparison index values in earlier editions were incorrect. With the values in Ren et al.’s Supplementary Tables S5 and S6, Lebanon is the only site with a modelled WCI above 1. Its withdrawal is a planning estimate. The Version history gives the affected editions, corrected ranges and source checks.
 
 ## Scope and standing of evidence
 
-The index operates at three altitudes, and the note claims "per-site" only for what is measured per-site. Every row and layer is graded once, here, and the grading is not restated in the sections that follow.
+The table distinguishes site measurements, planning estimates and regional model assumptions. Each layer uses a different geographical scale.
 
 | Rows or layer | Rests on | Standing |
 |---|---|---|
-| Six Google rows: Council Bluffs, The Dalles, Douglas, Midlothian, Henderson, Mayes | operator environmental reports, FY2024 and FY2025, both EY-assured | measured, primary |
+| Six Google rows: Council Bluffs, The Dalles, Douglas, Midlothian, Henderson, Mayes | operator environmental reports, FY2024 and FY2025, site water figures under EY limited assurance | withdrawal and consumption measured, primary; the index itself is modelled, with the cited paper's capacity and peaking factor |
 | Microsoft Wisconsin | City of Racine release letter, records request PR2025-343 | planning, primary document |
 | Google Botetourt, Meta Lebanon | supply contract and local reporting | planning, secondary |
 | xAI Memphis | utility and advocacy sources, carried as a band | range, secondary |
 | Layer 2, hydropower coupling | USBR 24-Month Study, USGS 14105700 | measured, primary; a reservoir-level flag |
-| Layer 3, relocation ledger | Siddik et al. (2021) EWIF bands, class WUE values | modelled, a grid-average bound |
+| Layer 3, relocation ledger | EWIF as Siddik et al. (2021) define it; the numerical bands are this tracker's class assumptions by grid region; class WUE values | modelled, a grid-average bound |
 
-The direct WCI (Layer 1) is per-site: the site's own withdrawal against its host utility's water capacity. The off-site footprint (Layer 3) is estimated from a regional electricity-water intensity factor and is never a metered per-facility litre count. The hydropower coupling (Layer 2) is a cluster or reservoir-level flag carrying a directional price implication, not a dollar forecast.
+The direct WCI (Layer 1) is per-site: the site's own withdrawal against its host utility's water capacity. The off-site footprint (Layer 3) is estimated from a regional electricity-water intensity factor and is never a metered per-facility litre count. The hydropower coupling (Layer 2) is a cluster or reservoir-level flag. A regional power-price response is a possible mechanism. No price record is used.
 
 ## Method (Layer 1)
 
@@ -34,26 +40,36 @@ The index is
 
 where W is the average daily water withdrawal (ML/d), K is the host utility's maximum deliverable water capacity (ML/d, not electrical capacity), r is the consumptive ratio (fraction evaporated, dimensionless), and PF is the peaking factor (peak day over average day, dimensionless). W/K is water on water, so the WCI is the dimensionless peak consumptive draw as a fraction of the utility's deliverable water capacity.
 
-`reproduce.py` recomputes the WCI for each row of `sites.csv` and flags any row whose recomputed value disagrees with the source's cited value beyond a 5 per cent tolerance. A flag is an instruction to verify against a primary source, not a number to trust. The seed is Ren et al.'s Table 6, inherited from the framework paper rather than author-selected, which removes site cherry-picking as a bias vector.
+`reproduce.py` calculates the index for each site in Ren et al.’s Table 6 and compares it with the published value. Differences greater than 5 per cent are flagged for source checking. Using the original ten sites allows a direct comparison with the study.
 
 ## Results
 
-Across the ten seed sites the reproduced WCI spans 0.18 to 1.86, and eight of ten reproduce within 5 per cent. Verification against operator environmental reports and utility open-records upgraded six sites to primary, caught three as non-operational planning figures, and held one as a range.
+Across the ten sites the reconstructed WCI spans 0.0016 to 1.34. Nine values are within 5 per cent of the published index. At six Google sites, operator reports supply withdrawal and consumption. The index still uses the capacity and peaking factor from Ren et al. The remaining inputs are planning estimates for three sites and a secondary estimate for Memphis.
 
 | Site | WCI FY2024 | WCI FY2025 | Status | Off-site share (Layer 3) | Hydropower coupling (Layer 2) |
 |---|---|---|---|---|---|
-| Google, Council Bluffs IA | 1.86 | 2.48 | primary | 50–67% | water-only |
-| Google, The Dalles OR | 0.18 | 0.24 | primary | 77–91% | water + hydro (Columbia / The Dalles) |
-| Google, Douglas Co. GA | 0.42 | 0.42 | primary; potable draw +526% under a flat total | 55–70% | water-only |
-| Google, Midlothian TX | 0.31 | 0.38 | primary | 35–50% | water-only |
-| Google, Henderson NV | 0.35 | 0.41 | primary | 57–80% | water + hydro (Lake Mead / Hoover) |
-| Google, Mayes Co. OK | 0.42 (cited 0.44) | 0.54 | primary; 6% flag (rounding) | 35–50% | water-only |
-| xAI, Memphis TN | 0.58 | n/a | range, framework-secondary | 57–70% | water-only |
-| Microsoft, Wisconsin | 0.26 (cited 0.34) | n/a | planning, not operational; 22% flag | 92–95% | water-only |
-| Meta, Lebanon IN | 0.77 | n/a | planning, not operational | 92–95% | water-only |
-| Google, Botetourt Co. VA | 1.43 | n/a | planning, not operational | 55–67% | water-only |
+| Google, Council Bluffs IA | 0.60 | 0.80 | primary | 50–67% | water-only |
+| Google, The Dalles OR | 0.49 | 0.63 | primary | 77–91% | water + hydro (Columbia / The Dalles) |
+| Google, Douglas Co. GA | 0.31 | 0.31 | primary; potable draw +526% under a flat total | 55–70% | water-only |
+| Google, Midlothian TX | 0.035 | 0.042 | primary | 35–50% | water-only |
+| Google, Henderson NV | 0.0016 (cited 0.002) | 0.0018 | primary; 21% flag (rounding) | 57–80% | water + hydro (Lake Mead / Hoover) |
+| Google, Mayes Co. OK | 0.57 | 0.74 | primary | 35–50% | water-only |
+| xAI, Memphis TN | 0.013 | n/a | range, framework-secondary | 57–70% | water-only |
+| Microsoft, Wisconsin | 0.27 | n/a | planning estimate | 92–95% | water-only |
+| Meta, Lebanon IN | 1.34 | n/a | planning estimate | 92–95% | water-only |
+| Google, Botetourt Co. VA | 0.14 | n/a | planning estimate | 55–67% | water-only |
 
-Three of Ren et al.'s ten "sites" are non-operational planning figures presented as measured, across three different operators. Botetourt is a contracted 2 MGD reservation for a campus not online until roughly 2028; Lebanon began construction in February 2026 and is a closed-loop design whose circulating water figures are pipeline capacity for the whole LEAP district (2 to 25 MGD phased to 2031), not Meta's metered use. Both are excluded from any measured-WCI reading. Wisconsin is the third, and the City of Racine's own release letter establishes it: public records request PR2025-343, dated 17 September 2025, describes the material as "estimated water use data" for a campus "currently under construction", and Wisconsin Examiner reports the same figures as "the Racine projections". The withdrawal in Ren's table, 0.087 ML/d, is the full-buildout projection of 8.442 million gallons a year divided by 365; the consumptive ratio and the peaking factor are both assigned defaults rather than site measurements. Its components also give 0.26 against the cited 0.34. Memphis is a moving multi-site target: the reproduced withdrawal sits inside the real range (Memphis Light, Gas and Water committed 1.3 MGD; current aquifer draw around 0.81 MGD; up to 3.7 MGD requested across two sites), so it is reported as a band, not a point.
+### Withdrawal estimates for four sites
+
+Lebanon, Botetourt and Mount Pleasant appear in the ten-site reconstruction as planning estimates. Both annual comparison ranges exclude them. Ren et al.’s Table 6 and Supplementary section S4.5 identify the basis for each estimate.
+
+**Lebanon, Indiana.** Ren et al. use Han et al.’s calculated intake for the current phase. The City of Lebanon’s phased buildout, as cited by Ren et al., reaches 8 million US gallons per day (MGD) by 2031.
+
+**Botetourt County, Virginia.** Ren et al. use a 2 MGD reservation with the Western Virginia Water Authority as a proxy for withdrawal while the facility was ramping up. The available records establish neither the Lebanon nor the Botetourt operating start date.
+
+**Mount Pleasant, Wisconsin.** On 17 September 2025 the City of Racine described Microsoft’s facility as under construction and its water-use figures as estimates (public records request PR2025-343). Ren et al. use about 8.4 million US gallons per year, or 0.087 ML/d on average, from Wisconsin Public Radio. They assign a consumptive ratio of 0.77 and adopt a peaking factor of 30 from the reporting, also used by Han et al.
+
+**Memphis, Tennessee.** Ren et al.’s Table 6 cites Protect Our Aquifer for an operating estimate of 1 MGD (3.79 ML/d) and identifies 4.5 as a provisional peaking factor. Memphis contributes a secondary estimate to the non-planning range. Its FY2024 value is carried forward in the absence of a separate FY2025 observation.
 
 ## Layer 1b: the second reporting year
 
@@ -61,27 +77,27 @@ Layer 1 stays on FY2024, because that is the year Ren et al. drew on and reprodu
 
 | Site | WCI FY2024 | WCI FY2025 | Change |
 |---|---|---|---|
-| Google, Council Bluffs IA | 1.859 | 2.479 | +33.3% |
-| Google, Mayes Co. OK | 0.415 | 0.539 | +29.8% |
-| Google, The Dalles OR | 0.182 | 0.237 | +29.8% |
-| Google, Midlothian TX | 0.313 | 0.378 | +20.9% |
-| Google, Henderson NV | 0.353 | 0.408 | +15.6% |
-| Google, Douglas Co. GA | 0.418 | 0.419 | +0.2% |
+| Google, Council Bluffs IA | 0.599 | 0.799 | +33.3% |
+| Google, Mayes Co. OK | 0.571 | 0.741 | +29.8% |
+| Google, The Dalles OR | 0.486 | 0.631 | +29.8% |
+| Google, Midlothian TX | 0.035 | 0.042 | +20.9% |
+| Google, Henderson NV | 0.0016 | 0.0018 | +15.6% |
+| Google, Douglas Co. GA | 0.314 | 0.314 | +0.2% |
 
-Five of the six rise between 15.6 and 33.3 per cent in one reporting year. Across the seven-row measured set the range widens from 0.18 to 1.86 in FY2024 to 0.24 to 2.48 in FY2025, a top-of-range increase of a third. Six of those seven rows are re-based; xAI Memphis publishes no FY2025 figure and is held at its FY2024 value, which sits inside the range and moves neither bound. Because the capacity denominator is held constant, this is growth in draw against the same utility rather than a re-estimate of the utility.
+Five of the six rise between 15.6 and 33.3 per cent in one reporting year. Across the non-planning set of seven rows (`SOURCES.md` names the sets) the range widens from 0.0016 to 0.60 in FY2024 to 0.0018 to 0.80 in FY2025, a top-of-range increase of a third. Of those seven rows, six carry a fresh FY2025 operator value; for xAI Memphis no FY2025 figure was found in the sources this tracker holds, so it is held at its FY2024 value, which sits inside the range and moves neither bound. Because the capacity denominator is held constant, this is growth in draw against the same utility rather than a re-estimate of the utility.
 
-Douglas County is the exception, and it carries the method point. Its total withdrawal is flat, down 0.8 per cent, so its WCI does not move. Google reports the source split for that site, and underneath the flat total the potable municipal draw rose from 7.4 to 46.3 million gallons, an increase of 526 per cent, while reclaimed wastewater fell 9.7 per cent. An index built on total withdrawal cannot see a sixfold rise in draw on drinking-water supply. Where an operator publishes the split it belongs in its own column, because substitution away from reclaimed supply is a different signal from total volume, and it is the one a municipal system feels. Eemshaven reports the same style of split and is the candidate second instance.
+At Douglas County, total withdrawal is nearly flat, down 0.8 per cent on the operator's annual volumes, and its WCI is unchanged at three decimals, 0.314 in both years, though before rounding it rises 0.2 per cent (N = 1 site). Google reports the source split for that site, and underneath the flat total the potable municipal draw rose from 7.4 to 46.3 million gallons, an increase of 526 per cent, while reclaimed wastewater fell 9.7 per cent. The total masks the change in demand on the municipal drinking-water system. Eemshaven also reports potable and reclaimed water separately.
 
 ## Layer 2: the hydropower coupling
 
-For a site drawing on a reservoir-fed grid, one exogenous drought reaches it through two channels at once: it lowers the reservoir that supplies cooling water, and it cuts the hydropower on the same reservoir, which raises the regional power price. The causal arrow runs from drought to both; the data centre is the exposed party, not the cause. Data-centre water use remains a small fraction of agriculture, and this note does not claim otherwise.
+A drought can reduce the water available for cooling and the hydropower available from the same reservoir. A regional power-price response is a possible mechanism. No price record is used. The causal arrow runs from drought to both; the data centre is the exposed party, not the cause. Data-centre water use remains a small fraction of agriculture, and this note does not claim otherwise.
 
 A site is flagged as double-coupled only when it draws from a reservoir that also feeds hydropower and that reservoir carries a primary drought or streamflow signal.
 
-- **Henderson NV, strong.** The USBR June 2026 24-Month Study (Most Probable) projects Lake Mead at about 1,037 feet at year-end 2026, a Level-1 shortage roughly 192 feet below full pool. Hoover Dam's effective generating capacity is head-dependent, so a lower reservoir is simultaneously a water shock and a power-price shock. The site draws Colorado River water.
-- **The Dalles OR, real but weaker.** The Columbia at The Dalles (USGS 14105700) has run near 54 per cent of normal in mid-2026, feeding a 1.8 GW dam marketed by the Bonneville Power Administration. The Columbia is a far more resilient system than the Colorado with no minimum-power-pool threat, so this is a directional mechanism rather than acute stress.
+- **Henderson NV, strong (this tracker's Layer 2 classification).** The USBR August 2026 24-Month Study (Most Probable), the study used for the initial 2027 operating determinations under the 2027-2028 Operating Guidelines, projects Lake Mead at about 1,035 feet at year-end 2026 in both of its Lake Powell release scenarios, and at about 1,012 to 1,023 feet at year-end 2027. Under section 5.3.A of the 2027-2028 Operating Guidelines, a shortage condition governs Lake Mead in 2027, reducing the Lower Division States' apportionment by 1.25 million acre-feet from a Normal Condition, of which Nevada's share is 50,000 acre-feet if the applicable Lower Basin implementing agreement is executed. The same study's Hoover Dam table projects the dam's static head and generation capacity month by month beside Lake Mead's elevation, so a lower reservoir bears on both the water supply and the hydropower of the same dam; a power-price effect is named here as a mechanism only, with no price record behind it. The Las Vegas Review-Journal reported on 5 December 2025 that the data center currently pulls from Lake Mead; no utility supply record for the site has been read.
+- **The Dalles OR, real but weaker (this tracker's Layer 2 classification).** USGS gauge 14105700 records the Columbia at The Dalles, and the site's grid region is the Columbia River system, which this tracker's ledger codes as hydropower dominated. No record retained with this version gives the river's flow against its normal, the rating of The Dalles Dam or how its power is sold, so the coupling is kept as a qualitative mechanism, with no number on its size and no claim of acute stress.
 
-A note on a superseded figure: the earlier projection that Glen Canyon Dam would breach its 3,490-foot minimum-power-pool by about August 2026 is retired. The current study's Most Probable run holds Lake Powell near 3,504 feet at year-end 2026, above the line, with Reclamation committed to avoid a decline below 3,500 feet, despite water-year 2026 inflow at 34 per cent of average.
+The 2027-2028 Operating Guidelines give 3,490 feet as Glen Canyon Dam’s minimum power pool. The August 2026 study's Most Probable runs hold Lake Powell near 3,514 feet at year-end 2026, above the line, with the 2027-2028 Operating Guidelines designed to protect a minimum of 3,500 feet by first seeking to maintain 3,510 feet, despite a water-year 2026 inflow forecast of 37 per cent of average.
 
 ## Layer 3: the relocation ledger
 
@@ -89,96 +105,82 @@ A note on a superseded figure: the earlier projection that Glen Canyon Dam would
 
     off-site share = (PUE x EWIF) / (WUE + PUE x EWIF)
 
-which is independent of the site's absolute energy use, so no per-site megawatt figure is required. WUE is the on-site cooling water intensity (about 1.8 L/kWh for evaporative, about 0.2 for closed-loop), EWIF is the grid electricity-water intensity (a grid-average bound), and PUE is fixed at 1.2. The EWIF band per grid is drawn from Siddik, Shehabi and Marston (2021), whose US mean is about 5.1 L/kWh including hydropower reservoir evaporation, with a range from 0 to roughly 85 L/kWh by region.
+which is independent of the site's absolute energy use, so no per-site megawatt figure is required. WUE is the on-site cooling water intensity (about 1.8 L/kWh for evaporative, about 0.2 for closed-loop), EWIF is the grid electricity-water intensity (a grid-average bound), and PUE is fixed at 1.2. The quantity is the one Siddik, Shehabi and Marston (2021) define, the water consumed per unit of electricity generated; the numerical band per grid is this tracker's class assumption, not a value taken from that paper and not derived here from a generation-mix calculation.
 
-Evaporative sites relocate roughly 35 to 91 per cent of their water footprint off-site; closed-loop sites relocate roughly 92 to 95 per cent, rounded from a computed 91.5 to 94.7: the on-site number falls toward zero, but the footprint moves to the grid, it does not vanish. The direction holds across every plausible variation of these inputs and the precise band does not, and the difference matters. Raising the closed-loop WUE from 0.2 to 0.3 L/kWh, a shift well inside the uncertainty of a class estimate, moves the share to 88 to 92 per cent; taking the low EWIF from 1.8 to 1.0 gives 86 per cent. What no plausible perturbation removes is the conclusion itself: even at five times the assumed WUE the off-site share is still 68 to 78 per cent. Read the band as a consequence of two estimated inputs and the majority-relocation finding as the result that survives them. The Dalles sits at 77 to 91 per cent off-site, a consequence of the Columbia grid's high water intensity from hydropower reservoir evaporation, which ties the relocation ledger back to the Layer 2 coupling.
+Evaporative sites relocate roughly 35 to 91 per cent of their water footprint off-site; closed-loop sites relocate roughly 92 to 95 per cent, rounded from a computed 91.5 to 94.7: the on-site number falls toward zero, but the footprint moves to the grid, it does not vanish. The estimated off-site share is sensitive to both the cooling-water and electricity-water intensities. Raising the closed-loop WUE from 0.2 to 0.3 L/kWh, a shift well inside the uncertainty of a class estimate, moves the share to 88 to 92 per cent; taking the low EWIF from 1.8 to 1.0 gives 86 per cent. At five times the assumed WUE, electricity generation still accounts for 68 to 78 per cent of the modelled total. The Dalles sits at 77 to 91 per cent off-site, a consequence of the Columbia grid's high water intensity from hydropower reservoir evaporation, which ties the relocation ledger back to the Layer 2 coupling.
 
 The empirical anchor is Morrison, Strubell et al. (2025, ICLR), who report a 20-million to 13-billion-parameter model series consuming 2.769 million litres of water even on an "extremely water-efficient" data centre, with model development at about half of training. Their finding that training power fluctuates between roughly 15 and 85 per cent of maximum draw is direct support for the peaking factor in the WCI.
 
-## Layer 4: water quality, a flagged channel only
+## Unquantified water quality channel (Layer 4)
 
 Layers 1 to 3 are quantity channels. A distinct quality channel is flagged but not quantified: construction-phase discharge fouling municipal water before a data centre is operational. In July 2026, Meta's construction entity in Cheyenne, Wyoming discharged the pathogen *Cupriavidus gilardii* into the city's reclaimed-water system during a cooling-loop fill-and-flush; the Board of Public Utilities suspended industrial data-centre wastewater connections area-wide while it cleaned up. The bacterium's origin is unconfirmed. This is kept strictly as a single-case qualitative flag, not an index term and not evidence of a systemic pattern; a second case would be required before it became a layer.
 
-## Honest ceilings
+## Limitations
 
-- **Bands, not points.** r, PF and EWIF are ranges; the decomposition is the honest output. Peer-reviewed support: Zhang et al. (2025, NeurIPS, "PCAM") show that deterministic footprint accounting understates spatial and temporal grid variance badly enough that a probabilistic treatment cuts error from about 108 to about 7 per cent.
-- **The measured set is small and concentrated.** With the three planning rows excluded, seven sites remain and six of them are Google. The measured layer is close to a single-operator dataset, and its behaviour across two reporting years reflects one company's disclosure practice as much as it reflects the sector.
-- **Reproducibility is not neutrality.** Open recomputation gives calculation transparency; it does not by itself remove seed-selection or imputation bias. That is why the seed set is Ren et al.'s Table 6 rather than author-chosen, and why every estimate is named and motive-tagged.
-- **Static-bounds boundary.** This tracker uses grid-average intensities and annual reservoir studies. It does not attempt real-time macro-grid simulation; a dynamic per-balancing-authority EWIF (via the LBL Water IMPACT Tool) is the natural next version.
-- **Reproducible means open recomputation, not scraping.** `sites.csv` is manually curated from cited primaries, because operator environmental reports are non-standardised and shift boundaries year on year. The script recomputes and self-checks; anyone can change an input and re-run.
-- **Motive-neutral.** Developers' "we are a fraction of agriculture" counter is correct and stays in; the vendor "closed-loop is near-zero water" framing is corrected by Layer 3. The accurate counter is left standing and the overstated one is checked against the same method.
+- **Input uncertainty.** The estimated ranges for r, PF and EWIF affect the reported footprint. Zhang et al. (2025, NeurIPS, "PCAM") show that deterministic footprint accounting understates spatial and temporal grid variance badly enough that a probabilistic treatment cuts error from about 108 to about 7 per cent.
+- **The non-planning set is small and concentrated.** With the three planning rows excluded, seven rows remain and six of them are Google's. That set is close to a single-operator dataset, and its behaviour across two reporting years reflects one company's disclosure practice as much as it reflects the sector.
+- **Site selection and missing inputs.** The results inherit the sites selected in Ren et al.’s Table 6 and the assumptions used to fill gaps. The source ledger identifies the estimated inputs.
+- **Geographical scale.** This tracker uses grid-average intensities and annual reservoir studies. It does not attempt real-time macro-grid simulation; a dynamic per-balancing-authority EWIF (via the LBL Water IMPACT Tool) is the natural next version.
+- **Data collection.** `sites.csv` is manually curated from cited primaries, because operator environmental reports are non-standardised and shift boundaries year on year. The script recomputes and self-checks; anyone can change an input and re-run.
+- **Scope of comparisons.** Data centres account for a small share of water use relative to agriculture. Facility cooling figures cover on-site use. Layer 3 also includes water consumed in electricity generation.
 
-## Positioning against prior work
+## Related research
 
-A literature sweep confirms the gap and narrows it. The nearest neighbour, Morrison, Strubell et al. (2025), is a training-lifecycle telemetry study on the authors' own data centre, a complement and a modern water anchor rather than a per-site public referee of operators' facilities, and it does not address the hydropower coupling. The premise that water is under-reported and off-site matters is now well established, so the contribution here is narrow and specific: an open, reproducible, per-site referee of operators' facilities from public data, plus the two couplings the framework leaves open. The sweep also names an unaddressed gap, the economic impact of regional water pricing on data-centre operating expenditure, which is exactly where the Layer 2 price-transmission channel sits.
+Morrison, Strubell et al. (2025) measure water used across the model-training lifecycle at one data centre. This tracker uses public operating and planning records across sites, relates water supply to regional hydropower, and estimates off-site water consumption from electricity use. The effect of regional water prices on operating expenditure remains an open question. Layer 2 identifies a possible power-price mechanism without estimating its size.
 
 ## Reproduce
 
     python3 reproduce.py            # print the table, the flags, and the relocation ledger
     python3 reproduce.py --tol 0.03 # tighten the reproduction tolerance
 
-The exit code is non-zero if any row fails the reproduction check. On the seed as shipped it is always non-zero: two of Ren et al.'s ten rows do not reproduce within tolerance, Mayes at 6 per cent and Wisconsin at 22 per cent, and those flags are part of the finding rather than a fault to be cleared.
+The exit code is non-zero if any row fails the reproduction check or lacks its cited WCI; such a row is listed apart and never counted as reproduced, so the reproduced count is always out of the rows that carry a cited value. On the seed as shipped it is non-zero: one of Ren et al.'s ten rows does not reproduce within tolerance, Henderson at 21 per cent, because the paper prints its WCI as 0.002, to one significant figure, and the recomputed value is 0.0016.
 
 ## Verification
 
-The document behind each row, in the order of the standing table above. The reasoning for each is in Results; this section names the sources only.
+The document behind each row, in the order of the standing table above, and last the source of the capacity and cited index values that every row uses. The reasoning for each is in Results; this section names the sources only.
 
 | Rows or layer | Document |
 |---|---|
-| Six Google rows | Google 2025 Environmental Report (FY2024) and 2026 Environmental Report (FY2025), both independently assured by EY; utility open-records for Mayes and Henderson |
+| Six Google rows | Google 2025 Environmental Report (FY2024) and 2026 Environmental Report (FY2025), with selected metrics, the site water figures among them, under EY limited assurance; utility records for Mayes and Henderson as reported by The Frontier and the Las Vegas Review-Journal |
 | Microsoft Wisconsin | City of Racine release letter for public records request PR2025-343, 17 September 2025. The released data table itself is unpublished, so its digits come from Wisconsin Public Radio and Wisconsin Examiner, both 17 September 2025 |
 | Google Botetourt | Western Virginia Water Authority agreement, October 2025, contracted 2 MGD rising to a potential 8 MGD; reported by Cardinal News, Virginia Business and a Roanoke Rambler records request |
 | Meta Lebanon | Daily Journal and Indiana Capital Chronicle, 11 to 12 February 2026, for the construction start; Citizens-Lebanon supply ramp for the LEAP district, 2 MGD in 2027 to 25 MGD by 2031, for the circulating figures |
 | xAI Memphis | Protect Our Aquifer; Memphis Light, Gas and Water |
-| Layer 2 | USBR Lower and Upper Colorado 24-Month Study, June 2026; USGS gauge 14105700 |
-| Layer 3 | Siddik, Shehabi and Marston (2021), Environmental Research Letters 16 064017, doi:10.1088/1748-9326/abfba1, for the EWIF bands |
+| Layer 2 | USBR Lower and Upper Colorado 24-Month Study, August 2026 (Most Probable, 6 and 7 maf Lake Powell release scenarios); 2027-2028 Operating Guidelines, August 2026; USGS gauge 14105700 |
+| Layer 3 | Siddik, Shehabi and Marston (2021), Environmental Research Letters 16 064017, doi:10.1088/1748-9326/abfba1, for the definition of EWIF; the numerical bands are this tracker's class assumptions (`SOURCES.md`) |
+| Capacity K and cited WCI, all ten rows | Ren et al., arXiv 2606.21760v1: Supplementary Table S5 for K and Table S6 for the cited index, transcribed by code into `ren_tables_2606.21760v1.csv` with the line each value stands on, and equal to an independent transcription of the same tables; the paper's own utility provenance for K was compared with no utility's record |
 
-Everything in the last four rows is established by reporting, contract documents or a published model rather than by an operator's assured disclosure, which is why none of them enters the measured set. The WUE class values, the peaking factors and the consumptive ratios assigned to non-Google operators are estimates rather than site measurements. Each is named in `SOURCES.md`, and each row carries its standing in the `motive_tier` column of `sites.csv`.
+Of the rows above, Botetourt, Lebanon and Memphis rest on contract documents and reporting, and Wisconsin on a city's release letter about estimated use, rather than on an operator's assured disclosure: Wisconsin, Botetourt and Lebanon are planning rows and enter neither Layer 1b range, and Memphis is the secondary range row, held at its FY2024 value in the non-planning set (`SOURCES.md` names the sets). Layer 2 rests on government reservoir and streamflow records, and Layer 3 on a published definition with this tracker's class assumptions. The WUE class values, the peaking factors and the consumptive ratios assigned to non-Google operators are estimates rather than site measurements. Each is named in `SOURCES.md`, and each row carries its standing in the `motive_tier` column of `sites.csv`.
 
 ## Conflict of interest and scope
 
-The research question, method, sourcing decisions and analytical judgements are
-the author's. Anthropic Opus 4.8-5.0 assisted with data retrieval, calculation,
-literature search and drafting across v0 through v0.4. OpenAI GPT-5.6 Sol
-assisted with the v0.5 disclosure and bundle revision. Parts of this text were
-artificially generated and were reviewed by the author before publication. Each
-assisting model is not always a neutral party to the subject matter.
+The research question, method, source selection and analytical judgements are the author’s. AI tools assisted with data transcription, calculations, drafting and source checks. The providers have commercial interests in data-centre infrastructure. Google also operates sites in this study.
 
-Anthropic states that it signed an agreement to use all of the compute capacity at
-SpaceX's Colossus 1 data centre (Anthropic, *"Higher usage limits for Claude and a
-compute deal with SpaceX"*, 6 May 2026,
-[anthropic.com/news/higher-limits-spacex](https://www.anthropic.com/news/higher-limits-spacex)).
-OpenAI and Oracle state that they entered an agreement to develop an additional
-4.5 GW of Stargate data-centre capacity in the United States (OpenAI, *"Stargate
-advances with 4.5 GW partnership with Oracle"*, 22 July 2025,
-[openai.com/index/stargate-advances-with-partnership-with-oracle](https://openai.com/index/stargate-advances-with-partnership-with-oracle/)). The author therefore treats neither lab as neutral on the
-buildout. All operators are scored the same way.
+| Provider | Model versions | Harness | Documented workstation build |
+| --- | --- | --- | --- |
+| Anthropic | Claude Opus 5.5 and Claude Fable 5.2 (coordination) | Claude Code | 2.1.332 to 2.1.336 |
+| OpenAI | GPT-6.2 Sol and GPT-6.2 Astra | Codex | 0.174.0 |
+| Google | Gemini 4 Neon | Antigravity | 1.5.24 |
 
-Guarantee: every measured claim is traced to the primary document named in the
-Verification note, and reproduce.py regenerates both tables from sites.csv.
-Modelled or estimated inputs are identified as such in the Verification note
-rather than presented as measurements. A reader can check this without
-trusting either party.
+Workstation snapshots from 2026-11-25 to 2026-12-05.
 
-What the author cannot guarantee: a language model's output can be wrong in ways
-that survive review. In prose the error is locally plausible and consistent in
-tone with what surrounds it; in code it simply runs, and a wrong constant or a
-mis-set filter still returns a clean number. Several methods have been deployed to mitigate
-this, including explicit instructions, internal red-teaming and cross-lab
-blindspot checks, but the author does not claim the review is exhaustive.
-Corrections are logged against the DOI when surfaced.
+The Claude Code range starts with a retained November installation. Codex and Antigravity were checked in the active sessions. Some earlier runs did not record their harness version.
 
-No warranty is offered beyond the terms of the CC BY 4.0 licence. Independent
-analysis and open-science documentation only, not investment advice.
+Earlier editions credit Anthropic Opus 4.8 to 5.0 for v0 through v0.4 and OpenAI GPT-5.6 Sol for v0.5.
+
+The Verification section identifies the source of each input. The script checks the reconstructed index against Ren et al.’s cited values. The FY2025 estimates, off-site shares and hydropower flags depend on the inputs and assumptions described in the report. Errors may remain in the text or code. This independent research carries no warranty under CC BY 4.0 and offers no investment advice.
 
 ## Sources
 
-Primary and public throughout. Operator environmental reports (Google 2025 Environmental Report, FY2024, and Google 2026 Environmental Report, FY2025, both EY-assured; utility open-records for Mayes and Henderson; City of Racine public records request PR2025-343 release letter, 17 September 2025, for Wisconsin); USGS 14105700 (Columbia at The Dalles); USBR Lower and Upper Colorado 24-Month Study (June 2026); Siddik, Shehabi and Marston (2021, Environ. Res. Lett. 16 064017) for EWIF; Morrison, Strubell et al. (2025, ICLR, arXiv 2503.05804) and Zhang et al. (2025, NeurIPS) for the empirical and methodological anchors; Ren et al. (arXiv 2606.21760) as the framework anchor and seed, cited not copied. Full motive-tiered ledger in `SOURCES.md`.
+Operator environmental reports (Google 2025 Environmental Report, FY2024, and Google 2026 Environmental Report, FY2025, with selected metrics, the site water figures among them, under EY limited assurance; utility records for Mayes and Henderson as reported by The Frontier and the Las Vegas Review-Journal; City of Racine public records request PR2025-343 release letter, 17 September 2025, for Wisconsin); USGS 14105700 (Columbia at The Dalles); USBR Lower and Upper Colorado 24-Month Study (August 2026) and the 2027-2028 Operating Guidelines (August 2026); Siddik, Shehabi and Marston (2021, Environ. Res. Lett. 16 064017) for EWIF; Morrison, Strubell et al. (2025, ICLR, arXiv 2503.05804) and Zhang et al. (2025, NeurIPS) for the empirical and methodological anchors; Ren et al. (arXiv 2606.21760) as the framework anchor and seed: its WCI definition is rebuilt here, and its ten Table 6 sites, with their withdrawal, consumptive ratio and peaking factor inputs, and the capacity and index values of its Supplementary Tables S5 and S6, are reproduced with this citation. Full motive-tiered ledger in `SOURCES.md`.
 
 ## Version history
 
-*Corrections are logged rather than silently applied; no finding has been reversed. The full trail is in `SOURCES.md`.*
+The five deposited editions (0, 0.2, 0.3, 0.4 and 0.5) contained incorrect host utility capacities (K) and cited WCI values. The site tables were compared directly for 0, 0.2 and 0.5. Records for 0.3 and 0.4 give the same table checksum as 0.5. Against Ren et al., arXiv 2606.21760v1, the capacity values differed from its Supplementary Table S5 in nine of ten rows at the old sheet's one decimal and in ten of ten compared exactly (Wisconsin's old 7.6 is the paper's 7.57 rounded), and the cited WCI differed from its Table S6 in ten of ten. This version takes both from those two tables, transcribed by code with the line each value stands on (`ren_tables_2606.21760v1.csv`). The withdrawal, consumptive ratio and peaking factor inputs already equalled the paper's Table 6 and are unchanged. Under the former inputs, Council Bluffs and Botetourt crossed the modelled threshold of 1. After correction, only Lebanon crosses it. The withdrawal and peaking factor for Lebanon are analytically derived planning inputs. A WCI above 1 describes a modelled peak. The cited WCI range changes from 0.18–1.86 to 0.002–1.34. The recomputed range is 0.0016–1.34. The correction affects all Layer 1 figures that use K, along with Layer 1b levels, absolute changes and range widths. The six paired percentage changes between FY2024 and FY2025 are independent of K and have the same values.
 
+An earlier projection of an August 2026 minimum-power-pool breach at Glen Canyon Dam has been withdrawn. No supporting source for that projection is retained.
+
+- **v0.6 (2026-12-05).** Corrected the capacity and cited-index inputs used in Layer 1. The correction notice summarises the effect on the site results.
 - **v0.5 (8 August 2026).** Disclosure and presentation only. The first-exposure wording points to the conflict-of-interest section without naming a vendor. The full disclosure names both assisting labs and links each infrastructure interest to the lab's own announcement. `reproduce.py` names both assisting labs. No figure, table, finding, input or code behaviour changed.
 - **v0.4 (8 August 2026).** No figure, table, finding or input changed. The AI-assistance disclosure moves to the front of the note, the repository README and the source ledger, and states that parts of the text were artificially generated, which is the wording the EU AI Act Article 50(4) transparency duty uses. The full note at the end is unchanged in substance. One wording change in Layer 3: the sensitivity result is now stated directly rather than summarised in a single adjective.
 - **v0.3 (7 August 2026).** Bundle alignment. No figure, table or finding changed. The README was rebuilt against this note, the evidence standing of every row is now stated once in a single table, and the Layer 3 band is reported with its sensitivity rather than as a result that holds regardless of its inputs.

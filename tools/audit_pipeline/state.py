@@ -1,3 +1,4 @@
+# Release preparation used OpenAI Codex. The accompanying article lists the models and harnesses.
 """
 state.py - Typed state schemas for the empirical dataset audit pipeline.
 Standard library only.

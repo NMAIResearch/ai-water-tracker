@@ -1,3 +1,4 @@
+-- Release preparation used OpenAI Codex. The accompanying article lists the models and harnesses.
 -- AI Data-Centre Water: SQL analysis layer (DuckDB)
 -- The shaping half of the project; the Power BI dashboard is the presentation half.
 -- Runs locally, no server. Install: python3 -m pip install --user duckdb  (or the duckdb CLI)

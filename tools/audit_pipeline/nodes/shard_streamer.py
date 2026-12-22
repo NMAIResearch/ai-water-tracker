@@ -1,3 +1,4 @@
+# Release preparation used OpenAI Codex. The accompanying article lists the models and harnesses.
 """
 shard_streamer.py - Node A: Stream and parse dataset shards.
 Memory-bounded iterator for CSV and JSONL datasets.

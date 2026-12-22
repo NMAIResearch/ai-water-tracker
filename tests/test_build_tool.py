@@ -1,3 +1,4 @@
+# Release preparation used OpenAI Codex. The accompanying article lists the models and harnesses.
 import json
 import pathlib
 import re

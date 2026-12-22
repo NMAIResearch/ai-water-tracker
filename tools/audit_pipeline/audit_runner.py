@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Release preparation used OpenAI Codex. The accompanying article lists the models and harnesses.
 """
 audit_runner.py - Orchestrator for the empirical dataset audit pipeline.
 Standard library only. Complies with Rule 14, 15, and 33.

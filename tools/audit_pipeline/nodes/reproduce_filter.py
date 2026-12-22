@@ -1,3 +1,4 @@
+# Release preparation used OpenAI Codex. The accompanying article lists the models and harnesses.
 """
 reproduce_filter.py - Node B: Deterministic scoring filter.
 Reconstructs Water Consumption Impact (WCI) index and relocation ledger values.

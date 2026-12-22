@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Release preparation used OpenAI Codex. The accompanying article lists the models and harnesses.
 """Run the SQL analysis layer over the AI water-tracker site data (DuckDB).
 
 The shaping half of the BI project; a Power BI dashboard is the presentation
