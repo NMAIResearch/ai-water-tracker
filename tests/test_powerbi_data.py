@@ -1,5 +1,6 @@
 # Release preparation used OpenAI Codex. The accompanying article lists the models and harnesses.
 import csv
+import os
 import pathlib
 import re
 import sqlite3
@@ -132,7 +133,7 @@ class QueryTests(unittest.TestCase):
             (pathlib.Path(folder) / "duckdb.py").write_text(stand_in, encoding="utf-8")
             done = subprocess.run(
                 [sys.executable, "-B", str(PROJECT / "powerbi" / "run_queries.py")],
-                env={"PYTHONPATH": folder}, capture_output=True, text=True)
+                env={**os.environ, "PYTHONPATH": folder}, capture_output=True, text=True)
         self.assertEqual(done.returncode, 0, done.stderr)
         self.assertEqual(done.stdout.count("shown"), 5)
 
