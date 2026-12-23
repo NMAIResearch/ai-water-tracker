@@ -3,14 +3,16 @@
 """Build the self-contained GitHub Pages explorer from the frozen source files.
 
 The ten-site comparison remains defined by sites.csv. water_source_evidence.csv
-adds only explicit source classifications. The generated page embeds all data and
-has no runtime dependencies.
+adds only explicit source classifications. The block on one AI question takes its
+figures from per_question_figures.csv. The generated page embeds all data and has
+no runtime dependencies.
 """
 
 from __future__ import annotations
 
 import argparse
 import csv
+import html
 import json
 import pathlib
 import re
@@ -21,10 +23,17 @@ from typing import Any
 HERE = pathlib.Path(__file__).resolve().parent
 DEFAULT_SITES = HERE / "sites.csv"
 DEFAULT_SOURCES = HERE / "water_source_evidence.csv"
+DEFAULT_QUESTIONS = HERE / "per_question_figures.csv"
 DEFAULT_HTML = HERE / "index.html"
+
+# Markdown files are opened in their readable view on GitHub, not as raw text.
+READABLE_VIEW = "https://github.com/NMAIResearch/ai-water-tracker/blob/main/"
 
 DATA_PATTERN = re.compile(
     r"(?P<start>/\* DATA-START \*/\n).*?(?P<end>\n/\* DATA-END \*/)", re.DOTALL
+)
+QUESTION_PATTERN = re.compile(
+    r"(?P<start><!-- QUESTION-START -->\n).*?(?P<end><!-- QUESTION-END -->)", re.DOTALL
 )
 STATUS_LABELS = {
     "primary": "Primary verified",
@@ -42,7 +51,7 @@ UNKNOWN_SOURCE = {
         "No potable, reclaimed, surface-water or groundwater classification is "
         "carried for this seed row. Grid and reservoir fields are not used to infer it."
     ),
-    "detail_href": "SOURCES.md",
+    "detail_href": "SOURCES.md#per-row-sources",
     "total_2024_Mgal": None,
     "potable_2024_Mgal": None,
     "reclaimed_2024_Mgal": None,
@@ -60,6 +69,11 @@ def read_csv(path: pathlib.Path) -> list[dict[str, str]]:
 def number(value: str | None) -> float | None:
     text = (value or "").strip()
     return None if not text else float(text)
+
+
+def readable_link(href: str) -> str:
+    is_local_note = "://" not in href and href.split("#")[0].endswith(".md")
+    return READABLE_VIEW + href if is_local_note else href
 
 
 def ratio(numerator: float | None, denominator: float | None) -> float | None:
@@ -173,6 +187,7 @@ def build_site_data(
 
         source = dict(UNKNOWN_SOURCE)
         source.update(evidence.get((operator, location), {}))
+        source["detail_href"] = readable_link(source["detail_href"])
 
         result.append(
             {
@@ -226,19 +241,79 @@ def render_html(template: str, sites: list[dict[str, Any]]) -> str:
     return rendered
 
 
+def question_figure(
+    rows: dict[str, dict[str, str]], row_id: str, company: str, statistic: str, *scope: str
+) -> str:
+    """Figure and unit of one row, after checking that the row is what the words say."""
+    if row_id not in rows:
+        raise ValueError(f"per_question_figures.csv has no row {row_id}")
+    row = rows[row_id]
+    if (row["company"], row["statistic"], row["figure_status"]) != (company, statistic, "reported"):
+        raise ValueError(f"row {row_id} is no longer the reported {statistic} of {company}")
+    float(row["figure"])
+    for words in scope:
+        if words not in row["sample_and_period"]:
+            raise ValueError(f"row {row_id} no longer covers: {words}")
+    return html.escape(f"{row['figure']} {row['unit'].split('/')[0]}")
+
+
+def question_block(question_rows: list[dict[str, str]]) -> str:
+    rows = {row["row_id"]: row for row in question_rows}
+
+    def openai(row_id: str, statistic: str, *more: str) -> str:
+        return question_figure(rows, row_id, "OpenAI", statistic, "ChatGPT and Codex", "July 2026", *more)
+
+    def google(row_id: str, statistic: str) -> str:
+        return question_figure(rows, row_id, "Google", statistic, "Text prompts to Gemini Apps", "May 2025")
+
+    mistral = question_figure(
+        rows, "MIS-W-LCA", "Mistral AI", "one answer, marginal estimate", "400 tokens from Le Chat"
+    )
+    note = READABLE_VIEW + "AI_Water_Tracker_2026-08-08.md#company-figures-for-one-ai-question"
+    return f"""  <section class="question" aria-labelledby="question-title">
+    <h2 id="question-title">One AI question, in the companies' own figures</h2>
+    <p>OpenAI counts questions to ChatGPT and Codex in July 2026. Google counts text questions to Gemini Apps in May 2025. Mistral AI counts one answer of 400 tokens from Le Chat.</p>
+    <dl>
+      <dt>Electricity</dt>
+      <dd><span>OpenAI: median {openai("OAI-E-MED", "median")}, average {openai("OAI-E-MEAN", "average")}</span><span>Google: median {google("GOOG-E-MED", "median")}</span></dd>
+      <dt>Water at the data centre</dt>
+      <dd><span>OpenAI: median {openai("OAI-DW-MED", "median")}, average {openai("OAI-DW-MEAN", "average")}</span><span>Google: {google("GOOG-DW-MED", "worked out from the median electricity")}, worked out from its median electricity</span></dd>
+      <dt>Water for making the electricity</dt>
+      <dd><span>OpenAI, US sites only: median {openai("OAI-IW-MED", "median", "US sites only")}, average {openai("OAI-IW-MEAN", "average", "US sites only")}</span></dd>
+      <dt>Water, not split into these two</dt>
+      <dd><span>Mistral AI: {mistral}</span></dd>
+    </dl>
+    <p>Each company counts something different, so this is no ranking. OpenAI's median is its middle question. A few very heavy questions pull its average far above that. Google works out its median in another way.</p>
+    <p><a href="{note}" target="_blank" rel="noopener noreferrer">All figures, with sources</a> &middot; <a href="per_question_figures.csv" download>Data file (CSV)</a></p>
+  </section>
+"""
+
+
+def render_questions(template: str, question_rows: list[dict[str, str]]) -> str:
+    if not QUESTION_PATTERN.search(template):
+        raise ValueError("index.html is missing the QUESTION marker pair")
+    block = question_block(question_rows)
+    return QUESTION_PATTERN.sub(
+        lambda match: match.group("start") + block + match.group("end"), template
+    )
+
+
 def run(
     sites_path: pathlib.Path,
     sources_path: pathlib.Path,
     html_path: pathlib.Path,
     check: bool,
+    questions_path: pathlib.Path | None = None,
 ) -> int:
     sites = build_site_data(read_csv(sites_path), read_csv(sources_path))
     template = html_path.read_text(encoding="utf-8")
     rendered = render_html(template, sites)
+    if questions_path is not None:
+        rendered = render_questions(rendered, read_csv(questions_path))
 
     if check:
         if rendered != template:
-            print("index.html data blocks are stale; run python3 build_tool.py")
+            print("index.html generated blocks are stale; run python3 build_tool.py")
             return 1
         print(f"index.html is current: {len(sites)} seed rows")
         return 0
@@ -252,11 +327,12 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--sites", type=pathlib.Path, default=DEFAULT_SITES)
     parser.add_argument("--sources", type=pathlib.Path, default=DEFAULT_SOURCES)
+    parser.add_argument("--questions", type=pathlib.Path, default=DEFAULT_QUESTIONS)
     parser.add_argument("--html", type=pathlib.Path, default=DEFAULT_HTML)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args(argv)
     try:
-        return run(args.sites, args.sources, args.html, args.check)
+        return run(args.sites, args.sources, args.html, args.check, args.questions)
     except (OSError, KeyError, ValueError, csv.Error) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1

@@ -120,6 +120,38 @@ class BuildToolTests(unittest.TestCase):
         self.assertNotIn("context_cases", html)
         self.assertNotIn("Imperial Valley Computer Manufacturing", html)
 
+    def question_rows(self):
+        return build_tool.read_csv(PROJECT / "per_question_figures.csv")
+
+    def test_question_block_takes_its_figures_from_the_file(self):
+        rows = self.question_rows()
+        page = (PROJECT / "index.html").read_text(encoding="utf-8")
+        self.assertIn(build_tool.question_block(rows), page)
+        for row in rows:
+            if row["row_id"] == "GOOG-E-MED":
+                row["figure"] = "0.77"
+        self.assertIn("Google: median 0.77 Wh", build_tool.question_block(rows))
+
+    def test_question_block_refuses_a_row_that_no_longer_fits_the_words(self):
+        for column, value, message in (
+            ("statistic", "average", "no longer the reported median"),
+            ("figure_status", "not found", "no longer the reported median"),
+            ("sample_and_period", "ChatGPT and Codex, August 2026", "no longer covers: July 2026"),
+        ):
+            with self.subTest(column=column):
+                rows = self.question_rows()
+                for row in rows:
+                    if row["row_id"] == "OAI-E-MED":
+                        row[column] = value
+                with self.assertRaisesRegex(ValueError, message):
+                    build_tool.question_block(rows)
+
+    def test_links_to_the_notes_open_the_readable_view(self):
+        page = (PROJECT / "index.html").read_text(encoding="utf-8")
+        links = re.findall(r'(?:href="|"detail_href": ")([^"]*\.md[^"]*)"', page)
+        self.assertGreater(len(links), 10)
+        self.assertEqual([link for link in links if not link.startswith(build_tool.READABLE_VIEW)], [])
+
 
 if __name__ == "__main__":
     unittest.main()

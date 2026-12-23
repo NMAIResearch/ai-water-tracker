@@ -119,6 +119,13 @@
     font-size: 14px;
   }
   .notice strong { color: var(--blue); }
+  .question { margin: 22px 0 18px; padding: 18px; border: 1px solid var(--line); border-radius: 9px; background: var(--panel); }
+  .question p { margin: 0 0 12px; font-size: 15px; }
+  .question p:last-child { margin-bottom: 0; }
+  .question dl { display: grid; grid-template-columns: minmax(170px, 250px) 1fr; gap: 8px 16px; margin: 0 0 14px; font-size: 15px; }
+  .question dt { color: var(--navy); font-weight: bold; }
+  .question dd { margin: 0; }
+  .question dd span { display: block; }
   .controls {
     display: grid;
     grid-template-columns: repeat(5, minmax(145px, 1fr));
@@ -243,8 +250,8 @@
     .bar-track { grid-column: 1 / -1; grid-row: 2; }
     .bar-value { grid-column: 2; grid-row: 1; }
     .kpis { grid-template-columns: 1fr 1fr; }
-    .detail dl { grid-template-columns: 1fr; gap: 2px; }
-    .detail dd { margin-bottom: 7px; }
+    .detail dl, .question dl { grid-template-columns: 1fr; gap: 2px; }
+    .detail dd, .question dd { margin-bottom: 7px; }
   }
 </style>
 </head>
@@ -262,7 +269,25 @@
     </button>
   </div>
   <p class="stamp">Interactive front end over the frozen v0.7 dataset, published 2026-12-22. Water-source overlay checked 11 August 2026. <a href="https://doi.org/10.5281/zenodo.21318960" target="_blank" rel="noopener noreferrer">DOI 10.5281/zenodo.21318960</a>. CC BY 4.0.</p>
-  <p class="stamp">New in version 0.7, kept apart from the index: <a href="https://github.com/NMAIResearch/ai-water-tracker/blob/main/AI_Water_Tracker_2026-08-08.md#company-figures-for-one-ai-question" target="_blank" rel="noopener noreferrer">what OpenAI, Google and Mistral AI publish about one AI question</a>. <a href="per_question_figures.csv" download>Take the data file (CSV)</a>.</p>
+
+<!-- QUESTION-START -->
+  <section class="question" aria-labelledby="question-title">
+    <h2 id="question-title">One AI question, in the companies' own figures</h2>
+    <p>OpenAI counts questions to ChatGPT and Codex in July 2026. Google counts text questions to Gemini Apps in May 2025. Mistral AI counts one answer of 400 tokens from Le Chat.</p>
+    <dl>
+      <dt>Electricity</dt>
+      <dd><span>OpenAI: median 0.33 Wh, average 2.9 Wh</span><span>Google: median 0.24 Wh</span></dd>
+      <dt>Water at the data centre</dt>
+      <dd><span>OpenAI: median 0.002 mL, average 0.97 mL</span><span>Google: 0.26 mL, worked out from its median electricity</span></dd>
+      <dt>Water for making the electricity</dt>
+      <dd><span>OpenAI, US sites only: median 0.91 mL, average 11 mL</span></dd>
+      <dt>Water, not split into these two</dt>
+      <dd><span>Mistral AI: 45 mL</span></dd>
+    </dl>
+    <p>Each company counts something different, so this is no ranking. OpenAI's median is its middle question. A few very heavy questions pull its average far above that. Google works out its median in another way.</p>
+    <p><a href="https://github.com/NMAIResearch/ai-water-tracker/blob/main/AI_Water_Tracker_2026-08-08.md#company-figures-for-one-ai-question" target="_blank" rel="noopener noreferrer">All figures, with sources</a> &middot; <a href="per_question_figures.csv" download>Data file (CSV)</a></p>
+  </section>
+<!-- QUESTION-END -->
 
   <div class="notice"><strong>Interactive, not live metering.</strong> The source reports are periodic and non-standardised. The WCI uses total withdrawal regardless of source. Potable, reclaimed, surface-water and groundwater labels appear only where the source ledger supports them; all other rows remain unknown.</div>
 
@@ -338,7 +363,7 @@
         <h2 id="split-title">One flat total can hide a change in source</h2>
         <p>Douglas County, Georgia is the current seed's explicit potable and reclaimed split. Total withdrawal changed little between the two reporting years, while the potable component increased and the reclaimed component declined.</p>
         <p>This composition belongs beside WCI rather than inside it. The index measures total water burden against utility capacity; it does not grade the source.</p>
-        <p><a href="AI_Water_Tracker_2026-08-08.md" target="_blank" rel="noopener noreferrer">Read the verification note</a>.</p>
+        <p><a href="https://github.com/NMAIResearch/ai-water-tracker/blob/main/AI_Water_Tracker_2026-08-08.md#layer-1b-the-second-reporting-year" target="_blank" rel="noopener noreferrer">Read the verification note</a>.</p>
       </div>
       <div class="split-chart" id="split-chart" aria-label="Douglas County potable and reclaimed water by reporting year"></div>
     </div>
@@ -365,8 +390,8 @@
   </details>
 
   <footer class="foot">
-    <p><strong>Reproducibility.</strong> <code>build_tool.py</code> embeds <code>sites.csv</code> and the conservative <code>water_source_evidence.csv</code> overlay into this file. The page makes no network request after loading.</p>
-    <p><strong>Disclosure.</strong> The research question, method, source judgements and final decisions are the author's. Anthropic models assisted with earlier research and drafting. OpenAI GPT-5.6 Sol assisted with this interface. Claude Opus 5.6 made the changes for version 0.7. OpenAI and Anthropic are not neutral on AI data-centre buildout; the full conflict statement and sources are in the <a href="AI_Water_Tracker_2026-08-08.md">working note</a>. Independent review remains required.</p>
+    <p><strong>Reproducibility.</strong> <code>build_tool.py</code> embeds <code>sites.csv</code> and the conservative <code>water_source_evidence.csv</code> overlay into this file, and writes the figures for one AI question from <code>per_question_figures.csv</code>. The page makes no network request after loading.</p>
+    <p><strong>Disclosure.</strong> The research question, method, source judgements and final decisions are the author's. Anthropic models assisted with earlier research and drafting. OpenAI GPT-5.6 Sol assisted with this interface. Claude Opus 5.6 made the changes for version 0.7. OpenAI and Anthropic are not neutral on AI data-centre buildout; the full conflict statement and sources are in the <a href="https://github.com/NMAIResearch/ai-water-tracker/blob/main/AI_Water_Tracker_2026-08-08.md#conflict-of-interest-and-scope">working note</a>. Independent review remains required.</p>
     <p>NMAI Research, ORCID 0009-0003-4213-7769. Licensed CC BY 4.0.</p>
   </footer>
   <noscript><p class="noscript">JavaScript is required for filtering and charts. The complete source data remain available in <a href="sites.csv">sites.csv</a>.</p></noscript>
@@ -406,7 +431,7 @@ const DATA = [
     "status_label": "Planning, not measured",
     "vintage_note": "",
     "water_source": {
-      "detail_href": "SOURCES.md",
+      "detail_href": "https://github.com/NMAIResearch/ai-water-tracker/blob/main/SOURCES.md#per-row-sources",
       "evidence_note": "No potable, reclaimed, surface-water or groundwater classification is carried for this seed row. Grid and reservoir fields are not used to infer it.",
       "evidence_tier": "not_reported",
       "potable_2024_Mgal": null,
@@ -450,7 +475,7 @@ const DATA = [
     "status_label": "Primary verified",
     "vintage_note": "Google 2026 Env Report, FY2025: 1,746.4 M gal withdrawn / 1,346.0 consumed",
     "water_source": {
-      "detail_href": "SOURCES.md",
+      "detail_href": "https://github.com/NMAIResearch/ai-water-tracker/blob/main/SOURCES.md#per-row-sources",
       "evidence_note": "No potable, reclaimed, surface-water or groundwater classification is carried for this seed row. Grid and reservoir fields are not used to infer it.",
       "evidence_tier": "not_reported",
       "potable_2024_Mgal": null,
@@ -494,7 +519,7 @@ const DATA = [
     "status_label": "Primary verified",
     "vintage_note": "Google 2026 Env Report, FY2025: 1,396.7 / 1,081.4",
     "water_source": {
-      "detail_href": "SOURCES.md",
+      "detail_href": "https://github.com/NMAIResearch/ai-water-tracker/blob/main/SOURCES.md",
       "evidence_note": "Utility open records identify the MidAmerica Industrial Park intake on the Neosho River. No potable and reclaimed split is reported.",
       "evidence_tier": "primary",
       "potable_2024_Mgal": null,
@@ -538,7 +563,7 @@ const DATA = [
     "status_label": "Primary verified",
     "vintage_note": "Google 2026 Env Report, FY2025: 654.3 / 469.0",
     "water_source": {
-      "detail_href": "SOURCES.md",
+      "detail_href": "https://github.com/NMAIResearch/ai-water-tracker/blob/main/SOURCES.md#per-row-sources",
       "evidence_note": "No potable, reclaimed, surface-water or groundwater classification is carried for this seed row. Grid and reservoir fields are not used to infer it.",
       "evidence_tier": "not_reported",
       "potable_2024_Mgal": null,
@@ -582,7 +607,7 @@ const DATA = [
     "status_label": "Primary verified",
     "vintage_note": "Google 2026 Env Report, FY2025: 440.6 / 367.1",
     "water_source": {
-      "detail_href": "AI_Water_Tracker_2026-08-08.md",
+      "detail_href": "https://github.com/NMAIResearch/ai-water-tracker/blob/main/AI_Water_Tracker_2026-08-08.md",
       "evidence_note": "Google reports both sources. The WCI uses total withdrawal, so the source split is a separate evidence layer.",
       "evidence_tier": "primary",
       "potable_2024_Mgal": 7.4,
@@ -626,7 +651,7 @@ const DATA = [
     "status_label": "Planning, not measured",
     "vintage_note": "",
     "water_source": {
-      "detail_href": "SOURCES.md",
+      "detail_href": "https://github.com/NMAIResearch/ai-water-tracker/blob/main/SOURCES.md#per-row-sources",
       "evidence_note": "No potable, reclaimed, surface-water or groundwater classification is carried for this seed row. Grid and reservoir fields are not used to infer it.",
       "evidence_tier": "not_reported",
       "potable_2024_Mgal": null,
@@ -670,7 +695,7 @@ const DATA = [
     "status_label": "Planning, not measured",
     "vintage_note": "",
     "water_source": {
-      "detail_href": "SOURCES.md",
+      "detail_href": "https://github.com/NMAIResearch/ai-water-tracker/blob/main/SOURCES.md#per-row-sources",
       "evidence_note": "No potable, reclaimed, surface-water or groundwater classification is carried for this seed row. Grid and reservoir fields are not used to infer it.",
       "evidence_tier": "not_reported",
       "potable_2024_Mgal": null,
@@ -714,7 +739,7 @@ const DATA = [
     "status_label": "Framework secondary",
     "vintage_note": "",
     "water_source": {
-      "detail_href": "SOURCES.md",
+      "detail_href": "https://github.com/NMAIResearch/ai-water-tracker/blob/main/SOURCES.md",
       "evidence_note": "The reported current band includes Memphis Sand Aquifer draw and committed municipal drinking-water supply. No source-volume split is carried.",
       "evidence_tier": "framework_secondary",
       "potable_2024_Mgal": null,
@@ -758,7 +783,7 @@ const DATA = [
     "status_label": "Primary verified",
     "vintage_note": "Google 2026 Env Report, FY2025: 263.6 / 220.2",
     "water_source": {
-      "detail_href": "SOURCES.md",
+      "detail_href": "https://github.com/NMAIResearch/ai-water-tracker/blob/main/SOURCES.md#per-row-sources",
       "evidence_note": "No potable, reclaimed, surface-water or groundwater classification is carried for this seed row. Grid and reservoir fields are not used to infer it.",
       "evidence_tier": "not_reported",
       "potable_2024_Mgal": null,
@@ -802,7 +827,7 @@ const DATA = [
     "status_label": "Primary verified",
     "vintage_note": "Google 2026 Env Report, FY2025: 401.7 / 239.4",
     "water_source": {
-      "detail_href": "SOURCES.md",
+      "detail_href": "https://github.com/NMAIResearch/ai-water-tracker/blob/main/SOURCES.md#per-row-sources",
       "evidence_note": "No potable, reclaimed, surface-water or groundwater classification is carried for this seed row. Grid and reservoir fields are not used to infer it.",
       "evidence_tier": "not_reported",
       "potable_2024_Mgal": null,
