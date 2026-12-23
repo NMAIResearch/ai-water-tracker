@@ -1,11 +1,16 @@
 # Release preparation used OpenAI Codex. The accompanying article lists the models and harnesses.
 import csv
 import pathlib
+import re
+import sqlite3
+import subprocess
+import sys
+import tempfile
 import unittest
 
 
 PROJECT = pathlib.Path(__file__).resolve().parent.parent
-PLANNING = "Planning only (not operational)"
+PLANNING = "Planning, not measured"
 
 
 def read_rows(path):
@@ -58,6 +63,63 @@ class PowerBiDataTests(unittest.TestCase):
         }
         self.assertTrue(expected)
         self.assertEqual(retained, expected)
+
+    def test_every_figure_and_label_equals_the_site_table(self):
+        numbers = {
+            "WaterDemand_ML_d": "W_d_ML_d", "Capacity_ML_d": "K_ML_d", "WCI": "stated_WCI",
+            "WUE_L_per_kWh": "WUE_L_per_kWh", "EWIF_lo": "EWIF_lo", "EWIF_hi": "EWIF_hi",
+        }
+        labels = {"GridRegion": "grid_region", "Reservoir": "reservoir", "Dam": "dam"}
+        cooling = {"evaporative": "Evaporative", "closed_loop": "Closed loop"}
+        for key, row in self.source.items():
+            bi = self.bi[key]
+            for ours, theirs in numbers.items():
+                with self.subTest(site=key, column=ours):
+                    self.assertEqual(float(bi[ours]), float(row[theirs]))
+            for ours, theirs in labels.items():
+                with self.subTest(site=key, column=ours):
+                    self.assertEqual(bi[ours], row[theirs])
+            with self.subTest(site=key):
+                self.assertEqual(bi["Cooling"], cooling[row["cooling"]])
+                self.assertEqual(
+                    bi["HydroCoupled"] == "Yes",
+                    row["double_coupled_candidate"].upper().startswith("Y"),
+                )
+
+
+class QueryTests(unittest.TestCase):
+    """Queries 1 and 4 in SQLite, which reads both as they stand. DuckDB itself is not run here."""
+
+    def query(self, number):
+        sql = (PROJECT / "powerbi" / "queries.sql").read_text(encoding="utf-8")
+        chunk = next(c for c in re.split(r"\n(?=-- \d+\.)", sql) if c.startswith("-- %d." % number))
+        rows = read_rows(PROJECT / "powerbi" / "ai_water_sites.csv")
+        database = sqlite3.connect(":memory:")
+        self.addCleanup(database.close)
+        database.execute("CREATE TABLE sites (Operator, Status, WCI REAL, WaterDemand_ML_d REAL)")
+        database.executemany(
+            "INSERT INTO sites VALUES (:Operator, :Status, :WCI, :WaterDemand_ML_d)", rows)
+        return database.execute(chunk.replace("read_csv_auto('ai_water_sites.csv')", "sites")).fetchall()
+
+    def test_average_leaves_planning_rows_out(self):
+        self.assertEqual(self.query(1), [("Google", 6, 0.33)])
+
+    def test_memphis_is_not_counted_as_a_planning_row(self):
+        self.assertEqual(self.query(4), [
+            ("primary-verified", 6, 41.5), ("planning only", 3, 12.5), ("secondary estimate", 1, 3.8)])
+
+    def test_the_runner_prints_without_pandas(self):
+        stand_in = (
+            "class Result:\n    def show(self): print('shown')\n"
+            "def sql(text): return Result()\n"
+        )
+        with tempfile.TemporaryDirectory() as folder:
+            (pathlib.Path(folder) / "duckdb.py").write_text(stand_in, encoding="utf-8")
+            done = subprocess.run(
+                [sys.executable, "-B", str(PROJECT / "powerbi" / "run_queries.py")],
+                env={"PYTHONPATH": folder}, capture_output=True, text=True)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual(done.stdout.count("shown"), 5)
 
 
 if __name__ == "__main__":

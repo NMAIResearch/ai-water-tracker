@@ -1,11 +1,11 @@
 Operator,City,State,Country,Location,WaterDemand_ML_d,Capacity_ML_d,WCI,GridRegion,Cooling,Status,HydroCoupled,Reservoir,Dam,WUE_L_per_kWh,EWIF_lo,EWIF_hi
-Meta,Lebanon,IN,USA,"Lebanon, IN, USA",4.81,17.41,1.34,MISO-Indiana,Closed loop,Planning only (not operational),No,,,0.2,1.8,3.0
+Meta,Lebanon,IN,USA,"Lebanon, IN, USA",4.81,17.41,1.34,MISO-Indiana,Closed loop,"Planning, not measured",No,,,0.2,1.8,3.0
 Google,Council Bluffs,IA,USA,"Council Bluffs, IA, USA",14.62,113.56,0.60,MISO-Iowa,Evaporative,Primary-verified,No,,,1.8,1.5,3.0
 Google,Mayes Co.,OK,USA,"Mayes Co., OK, USA",11.49,37.85,0.57,SPP-Oklahoma,Evaporative,Primary-verified,No,,,1.8,0.8,1.5
 Google,The Dalles,OR,USA,"The Dalles, OR, USA",4.78,17.03,0.49,Columbia-River,Evaporative,Primary-verified,Yes,Columbia-River,The-Dalles-Dam,1.8,5.0,15.0
 Google,Douglas Co.,GA,USA,"Douglas Co., GA, USA",4.60,30.28,0.31,Southern-Co-GA,Evaporative,Primary-verified,No,,,1.8,1.8,3.5
-Microsoft,Wisconsin,,USA,"Wisconsin, , USA",0.087,7.57,0.27,MISO-Wisconsin,Closed loop,Planning only (not operational),No,,,0.2,1.8,3.0
-Google,Botetourt Co.,VA,USA,"Botetourt Co., VA, USA",7.57,105.99,0.14,PJM-Dominion-VA,Evaporative,Planning only (not operational),No,,,1.8,1.8,3.0
+Microsoft,Wisconsin,,USA,"Wisconsin, , USA",0.087,7.57,0.27,MISO-Wisconsin,Closed loop,"Planning, not measured",No,,,0.2,1.8,3.0
+Google,Botetourt Co.,VA,USA,"Botetourt Co., VA, USA",7.57,105.99,0.14,PJM-Dominion-VA,Evaporative,"Planning, not measured",No,,,1.8,1.8,3.0
 xAI,Memphis,TN,USA,"Memphis, TN, USA",3.79,976.64,0.013,TVA-Tennessee,Evaporative,Framework secondary,No,,,1.8,2.0,3.5
 Google,Midlothian,TX,USA,"Midlothian, TX, USA",2.29,136.27,0.035,ERCOT-Texas,Evaporative,Primary-verified,No,,,1.8,0.8,1.5
 Google,Henderson,NV,USA,"Henderson, NV, USA",3.73,3406.87,0.002,Colorado-River,Evaporative,Primary-verified,Yes,Lake-Mead,Hoover-Dam,1.8,2.0,6.0

@@ -12,12 +12,14 @@ Create the following measures in the imported table. Display the proportion of p
 Total Sites = COUNTROWS('ai_water_sites')
 Operators = DISTINCTCOUNT('ai_water_sites'[Operator])
 Primary Verified = CALCULATE([Total Sites], 'ai_water_sites'[Status] = "Primary-verified")
-Planning Only = CALCULATE([Total Sites], 'ai_water_sites'[Status] = "Planning only (not operational)")
+Planning Only = CALCULATE([Total Sites], 'ai_water_sites'[Status] = "Planning, not measured")
 % Primary Verified = DIVIDE([Primary Verified], [Total Sites])
-Avg WCI = AVERAGE('ai_water_sites'[WCI])
-Total Water Demand (ML/d) = SUM('ai_water_sites'[WaterDemand_ML_d])
+Avg WCI = CALCULATE(AVERAGE('ai_water_sites'[WCI]), 'ai_water_sites'[Status] <> "Planning, not measured")
+Total Water Demand (ML/d) = CALCULATE(SUM('ai_water_sites'[WaterDemand_ML_d]), 'ai_water_sites'[Status] <> "Planning, not measured")
 Hydro-Coupled Sites = CALCULATE([Total Sites], 'ai_water_sites'[HydroCoupled] = "Yes")
 ```
+
+The average and the total leave out the three planning rows. They keep Memphis, which is a secondary estimate and not a measurement.
 
 ## Dashboard
 

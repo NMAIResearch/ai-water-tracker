@@ -38,7 +38,7 @@ def blocks(path):
 def main():
     for label, sql in blocks("queries.sql"):
         print(f"\n===== {label} =====")
-        print(duckdb.sql(sql).df().to_string(index=False))
+        duckdb.sql(sql).show()  # needs no pandas
 
 
 if __name__ == "__main__":
