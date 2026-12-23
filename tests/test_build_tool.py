@@ -147,6 +147,26 @@ class BuildToolTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, message):
                     build_tool.question_block(rows)
 
+    def test_heavy_jobs_explain_the_average_electricity_only(self):
+        rows = {row["row_id"]: row for row in self.question_rows()}
+        self.assertIn("long, demanding jobs", rows["OAI-E-MEAN"]["note"])
+        self.assertNotIn("demanding jobs", rows["OAI-DW-MEAN"]["note"])
+        block = build_tool.question_block(self.question_rows())
+        self.assertIn("long, demanding jobs raises its average electricity use.", block)
+        self.assertNotIn("very heavy questions", block)
+
+    def test_question_block_says_that_the_two_water_figures_do_not_add_up(self):
+        self.assertIn(
+            "Do not add OpenAI's two water figures together",
+            build_tool.question_block(self.question_rows()),
+        )
+        rows = self.question_rows()
+        for row in rows:
+            if row["row_id"] == "OAI-DW-MED":
+                row["sample_and_period"] = "ChatGPT and Codex, July 2026. US sites only"
+        with self.assertRaisesRegex(ValueError, "no longer covers: Sampled sites worldwide"):
+            build_tool.question_block(rows)
+
     def test_links_to_the_notes_open_the_readable_view(self):
         page = (PROJECT / "index.html").read_text(encoding="utf-8")
         links = re.findall(r'(?:href="|"detail_href": ")([^"]*\.md[^"]*)"', page)

@@ -277,13 +277,14 @@ def question_block(question_rows: list[dict[str, str]]) -> str:
       <dt>Electricity</dt>
       <dd><span>OpenAI: median {openai("OAI-E-MED", "median")}, average {openai("OAI-E-MEAN", "average")}</span><span>Google: median {google("GOOG-E-MED", "median")}</span></dd>
       <dt>Water at the data centre</dt>
-      <dd><span>OpenAI: median {openai("OAI-DW-MED", "median")}, average {openai("OAI-DW-MEAN", "average")}</span><span>Google: {google("GOOG-DW-MED", "worked out from the median electricity")}, worked out from its median electricity</span></dd>
+      <dd><span>OpenAI: median {openai("OAI-DW-MED", "median", "Sampled sites worldwide")}, average {openai("OAI-DW-MEAN", "average", "Sampled sites worldwide")}</span><span>Google: {google("GOOG-DW-MED", "worked out from the median electricity")}, worked out from its median electricity</span></dd>
       <dt>Water for making the electricity</dt>
       <dd><span>OpenAI, US sites only: median {openai("OAI-IW-MED", "median", "US sites only")}, average {openai("OAI-IW-MEAN", "average", "US sites only")}</span></dd>
       <dt>Water, not split into these two</dt>
       <dd><span>Mistral AI: {mistral}</span></dd>
     </dl>
-    <p>Each company counts something different, so this is no ranking. OpenAI's median is its middle question. A few very heavy questions pull its average far above that. Google works out its median in another way.</p>
+    <p>Each company counts something different, so this is no ranking. Do not add OpenAI's two water figures together: the first covers sites worldwide, the second only US sites.</p>
+    <p>OpenAI's median is its middle question. OpenAI says that a small share of long, demanding jobs raises its average electricity use. It also says that water use varies partly because its data centres are cooled in different ways. Google works out its median in another way.</p>
     <p><a href="{note}" target="_blank" rel="noopener noreferrer">All figures, with sources</a> &middot; <a href="per_question_figures.csv" download>Data file (CSV)</a></p>
   </section>
 """
