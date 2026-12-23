@@ -7,34 +7,40 @@
 
 *Parts of this report were artificially generated with AI assistance. The author read and approved the accompanying article for publication on 22 December 2026. The model and harness details appear under Conflict of interest and scope.*
 
-An open, reproducible referee for data-centre water burden: the open-artifact
-version of the Akinade et al. Water Consumption Impact index (WCI), extended with the
-two couplings that framework leaves open. Bands and decompositions, not single
-scary numbers; every input named and motive-tagged.
+This tracker estimates a data centre's peak daily water consumption as a share of the
+water its host utility can deliver, for ten US sites named in one paper (Akinade et al.).
+The measure is that paper's Water Consumption Impact index (WCI). A value of 1 means that
+the site's peak would use all of it. It is for readers who want to check such a figure, or
+change an input and see what happens.
+
+Among the six sites with the operator's own water figures, all Google's, the index rose by
+15.6% to 33.3% between FY2024 and FY2025 at five and hardly moved at the sixth.
+
+**[Open the interactive explorer](https://nmairesearch.github.io/ai-water-tracker/)**
 
     WCI = C_peak / K = (W/K) * r * PF
+
+- `W`: average daily withdrawal, in megalitres a day (ML/d)
+- `K`: the most water the host utility can deliver, in ML/d
+- `r`: the share of the withdrawn water that is used up
+- `PF`: peak day divided by average day
+- `C_peak`: water used up on the peak day, `W * r * PF`
+
+The tracker adds two things the paper leaves open: where water and hydropower depend on the
+same reservoir, and how much water is used off site to make the electricity.
 
 ## Correction
 
 The first five deposited versions, 0, 0.2, 0.3, 0.4 and 0.5, carried host utility capacity
-values (K) and cited WCI values that do not match the paper they cite: the site
-tables of versions 0, 0.2 and 0.5 were read, and for versions 0.3 and 0.4 this rests on the
-checksum their records state, the same as version 0.5's. Against Akinade et al., arXiv
-2606.21760v1, the capacity values differed from its Supplementary Table S5 in
-nine of ten rows at the old sheet's one decimal and in ten of ten compared exactly
-(Wisconsin's old 7.6 is the paper's 7.57 rounded), and the cited WCI from its Table
-S6 in ten of ten.
-Since version 0.6 both come from those two tables, transcribed by code in
-`ren_tables_2606.21760v1.csv`; the withdrawal, consumptive ratio and peaking
-factor inputs already equalled the paper's Table 6 and are unchanged. Sites
+values (K) and cited WCI values that do not match the paper they cite, Akinade et al.,
+arXiv 2606.21760v1. Since version 0.6 both come from that paper's Supplementary Tables S5
+and S6, transcribed by code in `ren_tables_2606.21760v1.csv`. The other inputs are unchanged. Sites
 with a modelled WCI above 1: Council Bluffs and Botetourt before; Lebanon, a planning row on
 the cited paper's analytically derived inputs, now.
 Cited WCI span: 0.18 to 1.86 before, 0.002 to 1.34 now. The paper's
-correction notice gives the detail.
+[version history](AI_Water_Tracker_2026-08-08.md#version-history) gives the detail.
 
 ## Interactive explorer
-
-[Open the AI Data-Centre Water Evidence Explorer](https://nmairesearch.github.io/ai-water-tracker/).
 
 The self-contained page compares FY2024 and FY2025 withdrawal, estimated
 consumption, recomputed WCI and modelled off-site water share. Evidence-status
@@ -43,8 +49,8 @@ water-source overlay distinguishes potable, reclaimed, surface-water and
 groundwater evidence only where the source ledger supports it; all other rows
 remain labelled unknown.
 
-The page also links to the paper's section on company figures for one AI question
-and to its data file.
+The page also shows what OpenAI, Google and Mistral AI publish for one AI question. The
+build writes these figures from `per_question_figures.csv`.
 
 The explorer is interactive, not live metering. The dataset remains a dated,
 hand-curated snapshot of non-standardised public disclosures.
@@ -66,7 +72,9 @@ is 0.0016.
 
 ## Files
 - The working note (paper), v0.7, 2026-12-22. On Zenodo as
-  `AI-Water-Tracker-v0.7.pdf`, in this repository as the matching `.md`.
+  `AI-Water-Tracker-v0.7.pdf`, in this repository as
+  [`AI_Water_Tracker_2026-08-08.md`](AI_Water_Tracker_2026-08-08.md). The date in the file
+  name is that of an earlier edition; the text is the current one.
   [DOI 10.5281/zenodo.21318960](https://doi.org/10.5281/zenodo.21318960).
 - `sites.csv`: per-site inputs (operator, location, W, r, PF, K, grid, reservoir,
   dam, cooling, WUE, EWIF band), FY2024 and FY2025.
@@ -81,9 +89,19 @@ is 0.0016.
   `reproduce.py` does not read it.
 - `index.html`: dependency-free GitHub Pages explorer with the data embedded.
 - `build_tool.py`: regenerates the embedded data from `sites.csv` and
-  `water_source_evidence.csv`, or checks that the page is current with `--check`.
+  `water_source_evidence.csv`, and the block on one AI question from
+  `per_question_figures.csv`, or checks that the page is current with `--check`.
 - `water_source_evidence.csv`: explicit source classifications only; omission
   means unknown rather than inferred.
+- `ren_tables_2606.21760v1.csv`: the capacity and index tables of Akinade et al., as
+  transcribed by `tools/transcribe_ren_tables.py`.
+- `powerbi/`: the same ten sites as a table for Power BI, with SQL queries. It has its own README.
+- `tools/release_marks.py`: checks that every place shows the same version and date.
+- `tools/audit_pipeline/`: a second program that recalculates the index and lists the rows
+  that do not agree. `audit_log.jsonl` there keeps two old runs. The first was made before
+  the correction above, so its cited values for Mayes and Wisconsin are withdrawn.
+- `tests/`: run them with `PYTHONPATH=. python3 -m unittest discover -s tests`. The tests
+  of the page's controls also need Node; without it they are reported as skipped.
 
 ## Status (2026-12-22, v0.7)
 - Layer 1 (WCI reproduced + opened): working. 10 Akinade et al. seed sites load; 9/10
@@ -95,14 +113,15 @@ is 0.0016.
   The tracker treats all three as planning inputs. For Meta/Lebanon IN the
   paper uses an analytical recomputation and gives a phased buildout to 8 MGD
   by 2031. For Botetourt VA it uses a 2 MGD permitted reservation as a
-  current-phase proxy for a facility still ramping. For Microsoft/Wisconsin it
+  current-phase proxy. For Microsoft/Wisconsin it
   uses a reported operating envelope. The City of Racine's release letter for
   records request PR2025-343, 17 September 2025, concerns estimated water use
-  at a data center then under construction. No construction or in-service
-  report for these sites is retained with this version.
-  1/10 carried as a range (xAI/Memphis: the paper's 1 MGD, 3.79 ML/d, at
-  current operations; no other Memphis quantity has a retained record; stays
-  framework_secondary).
+  at a data center then under construction. The records held do not
+  establish when these sites start to operate. `SOURCES.md` cites news reports on
+  Lebanon and Botetourt; no copy of them is kept with this version.
+  1/10 carried as a single secondary estimate, indicative only (xAI/Memphis: the
+  paper's 1 MGD, 3.79 ML/d, at current operations; no other Memphis quantity has a
+  retained record; stays framework_secondary).
 - Layer 1b (second reporting year): NEW in v0.2. Layer 1 stays on FY2024
   because that is what reproduces Akinade et al.; Layer 1b recomputes the same index
   on the operators' FY2025 reports with K and PF held constant, so only withdrawal
