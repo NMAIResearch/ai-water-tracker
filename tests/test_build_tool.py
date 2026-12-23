@@ -116,7 +116,8 @@ class BuildToolTests(unittest.TestCase):
         documented = [
             row for row in data if row["water_source"]["source_class"] != "unknown"
         ]
-        self.assertEqual(len(documented), 3)
+        # Memphis lost its label: no record of the kind of water it uses is held.
+        self.assertEqual({row["location"] for row in documented}, {"Douglas Co., GA", "Mayes Co., OK"})
         self.assertNotIn("context_cases", html)
         self.assertNotIn("Imperial Valley Computer Manufacturing", html)
 

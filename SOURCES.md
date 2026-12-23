@@ -11,8 +11,9 @@ open recomputation rather than author trust.
 - **primary**, operator environmental report, utility filing or open-records release, or
   government data (USGS, USBR, EIA).
 - **framework_secondary**, taken from Akinade et al.'s tables pending primary verification.
-- **planning_not_measured**, a contracted, projected or full-buildout figure for a site that
-  is not operating. Excluded from any measured reading of the index.
+- **planning_not_measured**, a contracted, projected or full-buildout figure, not
+  a measurement. The records held do not establish that the site is operating. Excluded
+  from any measured reading of the index.
 
 Each row of `sites.csv` carries these tags in two columns. `motive_tier` holds the standing
 above and is the only tag `reproduce.py` reads, because it drives the planning exclusions.
@@ -28,8 +29,9 @@ repository uses these names.
 
 - **The planning rows**: the three rows tagged `planning_not_measured`
   (Lebanon, Wisconsin and Botetourt). They enter neither Layer 1b range.
-- **The secondary range row**: Memphis, tagged `framework_secondary` and carried as a
-  range. No FY2025 figure for it was found in the sources this tracker holds.
+- **The secondary range row**: Memphis, tagged `framework_secondary`. Despite the
+  name it holds a single secondary estimate (1 MGD), indicative only. No FY2025 figure for
+  it was found in the sources this tracker holds.
 - **The operator-updated rows**: the six rows with a fresh FY2025 operator value
   (Council Bluffs, Mayes, The Dalles, Douglas, Midlothian and Henderson), all tagged `primary`.
 - **The non-planning set**: every row that is not a planning row, seven rows, the
@@ -49,14 +51,14 @@ selection as a bias vector. Figures below are the verification of that seed, not
 |---|---|---|
 | Google, Council Bluffs IA | Google 2025 Environmental Report (FY2024), 1,410.3 M gal/yr withdrawn and 1,010.2 M consumed, r 0.7163; 2026 report (FY2025) 1,746.4 M gal/yr, r 0.7707 | primary |
 | Google, The Dalles OR | Google 2025 Environmental Report (FY2024), 461.1 M gal/yr withdrawn, 361.4 M consumed, r 0.784; 2026 report (FY2025) 654.3 M gal/yr, r 0.7168 | primary |
-| Google, Douglas Co. GA | Google 2025 Environmental Report (FY2024), 366 M gal evaporated on roughly 440 M withdrawn, r 0.826; 2026 report (FY2025) 440.6 M gal/yr, r 0.8332. Site runs on reclaimed wastewater | primary |
-| Google, Midlothian TX | Google 2025 Environmental Report (FY2024), 182.3 M gal consumed on 221 M withdrawn, r 0.825 | primary |
+| Google, Douglas Co. GA | Google 2025 Environmental Report (FY2024), 366 M gal evaporated on roughly 440 M withdrawn, r 0.826; 2026 report (FY2025) 440.6 M gal/yr, r 0.8332. Kind of water: the reports split the withdrawal into 7.4 M gal potable and 436.7 M reclaimed wastewater in FY2024, and 46.3 M potable and 394.3 M reclaimed in FY2025 | primary |
+| Google, Midlothian TX | Google 2025 Environmental Report (FY2024), 182.3 M gal consumed on 221 M withdrawn, r 0.825; 2026 report (FY2025) 263.6 M gal/yr withdrawn, 220.2 M consumed, r 0.8354 | primary |
 | Google, Henderson NV | Google 2025 Environmental Report (FY2024), 359.9 M gal withdrawn, 152.5 discharged, 207.4 consumed, r 0.5763; 2026 report (FY2025) 401.7 / 162.3 / 239.4 M gal, r 0.5960. The Las Vegas Review-Journal reported 352 million gallons for 2024 "according to data obtained from the city of Henderson through a public records request" (5 December 2025); its report of 18 July 2025 calls the figure "estimated water use". The Desert Research Institute's report (Henzl and McKenna, January 2026, updated November 2026) gives about 636 acre-feet consumed in 2024, citing (Google, 2025; Cleanview, 2026); that is Google's 207.4 M gal of consumption in acre-feet (207.4 million US gallons at 325,851.43 gallons per acre-foot is 636.5 acre-feet), not an independent observation | primary |
-| Google, Mayes Co. OK | Google 2025 Environmental Report (FY2024) and 2026 report (FY2025), whose site water schedules give this row's withdrawal and consumptive ratio. The Frontier, 23 February 2026, which says it "obtained Google's water usage from July 1, 2024, to June 30, 2025, through an open records request" and that "water utility records show" more than 1.1 billion gallons used in one year, with about 253 million gallons discharged to the Neosho River; water drawn through the MidAmerica Industrial Park; the operator's two reports give r 0.7518 for FY2024 (833.2 of 1,108.3 M gal) and 0.7743 for FY2025 (1,081.4 of 1,396.7 M gal) | primary |
+| Google, Mayes Co. OK | Google 2025 Environmental Report (FY2024) and 2026 report (FY2025), whose site water schedules give this row's withdrawal and consumptive ratio. The Frontier, 23 February 2026, which says it "obtained Google's water usage from July 1, 2024, to June 30, 2025, through an open records request" and that "water utility records show" more than 1.1 billion gallons used in one year, with about 253 million gallons discharged to the Neosho River; kind of water: the same article says “Google gets its water from the Neosho River through the state-owned MidAmerica Industrial Park”; the operator's two reports give r 0.7518 for FY2024 (833.2 of 1,108.3 M gal) and 0.7743 for FY2025 (1,081.4 of 1,396.7 M gal) | primary |
 | Microsoft, Wisconsin | City of Racine, Office of the City Attorney, release letter for public records request PR2025-343, 17 September 2025, describing "estimated water use data" for a campus "currently under construction". The released data table is unpublished; the figures come from Wisconsin Public Radio and Wisconsin Examiner, both 17 September 2025 | planning_not_measured |
-| Meta, Lebanon IN | Daily Journal and Indiana Capital Chronicle, 11 to 12 February 2026, for a February 2026 construction start. Circulating water figures are the Citizens-Lebanon supply ramp for the whole LEAP district, 2 MGD in 2027 to 25 MGD by 2031, not a Meta requirement | planning_not_measured |
-| Google, Botetourt Co. VA | Western Virginia Water Authority agreement, October 2025, a contracted 2 MGD reservation rising to a potential 8 MGD for a campus not operating until roughly 2028. Reported by Cardinal News, Virginia Business and a Roanoke Rambler records request | planning_not_measured |
-| xAI, Memphis TN | The cited paper's 1 MGD (3.79 ML/d) at current operations, which its Table 6 attributes to Protect Our Aquifer. The Verification table also names Memphis Light, Gas and Water. No record of the site's other reported quantities is retained with this version, so none is carried. The tag `ren_seed_W_in_primary_range_multisite` identifies this secondary range row. Carried as a range row rather than a measured point | framework_secondary |
+| Meta, Lebanon IN | The 4.81 ML/d is the average intake that Han et al. calculated for the current phase, as used in Akinade et al., Table 6. Daily Journal and Indiana Capital Chronicle, 11 to 12 February 2026, for a February 2026 construction start. Circulating water figures are the Citizens-Lebanon supply ramp for the whole LEAP district, 2 MGD in 2027 to 25 MGD by 2031, not a Meta requirement | planning_not_measured |
+| Google, Botetourt Co. VA | Western Virginia Water Authority agreement, October 2025, a contracted 2 MGD reservation rising to a potential 8 MGD for a campus reported as not operating until roughly 2028. No copy of that report is kept, and the records held do not establish a start date. Reported by Cardinal News, Virginia Business and a Roanoke Rambler records request | planning_not_measured |
+| xAI, Memphis TN | The cited paper's 1 MGD (3.79 ML/d) at current operations, which its Table 6 attributes to Protect Our Aquifer. The Verification table also names Memphis Light, Gas and Water. No record of the site's other reported quantities is retained with this version, so none is carried. The tag `ren_seed_W_in_primary_range_multisite` identifies this row. Carried as a single secondary estimate, indicative only. No record of the kind of water is held | framework_secondary |
 
 ## Inputs that are not site measurements
 

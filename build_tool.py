@@ -41,7 +41,7 @@ STATUS_LABELS = {
     "framework_secondary": "Framework secondary",
 }
 SOURCE_CLASSES = {"reclaimed_potable", "surface_water", "aquifer_municipal"}
-EVIDENCE_TIERS = {"primary", "framework_secondary"}
+EVIDENCE_TIERS = {"primary", "framework_secondary", "news_report"}
 
 UNKNOWN_SOURCE = {
     "source_class": "unknown",

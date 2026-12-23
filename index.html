@@ -202,7 +202,7 @@
   .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11.5px; font-weight: bold; white-space: nowrap; }
   .badge.primary { color: var(--good); background: var(--good-bg); }
   .badge.planning_not_measured { color: var(--bad); background: var(--bad-bg); }
-  .badge.framework_secondary { color: var(--warn); background: var(--warn-bg); }
+  .badge.framework_secondary, .badge.news_report { color: var(--warn); background: var(--warn-bg); }
   .badge.not_reported { color: var(--unknown); background: var(--unknown-bg); }
   .source-chip { display: inline-block; margin-top: 4px; color: var(--slate); font-size: 12px; }
   .section { margin-top: 24px; }
@@ -268,7 +268,7 @@
       <span id="themeLabel">THEME: LIGHT</span>
     </button>
   </div>
-  <p class="stamp">Interactive front end over the frozen v0.7 dataset, published 2026-12-22. Water-source overlay checked 11 August 2026. <a href="https://doi.org/10.5281/zenodo.21318960" target="_blank" rel="noopener noreferrer">DOI 10.5281/zenodo.21318960</a>. CC BY 4.0.</p>
+  <p class="stamp">Interactive front end over the frozen v0.7 dataset, published 2026-12-22. Water-source labels checked 11 August 2026; Mayes and Memphis corrected 23 December 2026. <a href="https://doi.org/10.5281/zenodo.21318960" target="_blank" rel="noopener noreferrer">DOI 10.5281/zenodo.21318960</a>. CC BY 4.0.</p>
 
 <!-- QUESTION-START -->
   <section class="question" aria-labelledby="question-title">
@@ -289,7 +289,7 @@
   </section>
 <!-- QUESTION-END -->
 
-  <div class="notice"><strong>Interactive, not live metering.</strong> The source reports are periodic and non-standardised. The WCI uses total withdrawal regardless of source. Potable, reclaimed, surface-water and groundwater labels appear only where the source ledger supports them; all other rows remain unknown.</div>
+  <div class="notice"><strong>Interactive, not live metering.</strong> The source reports are periodic and non-standardised. The WCI uses total withdrawal regardless of source. A label for the kind of water, such as potable, reclaimed or surface water, appears only where the source ledger supports it; all other rows remain unknown.</div>
 
   <section class="controls" aria-label="Explorer controls">
     <div class="control">
@@ -325,7 +325,6 @@
         <option value="documented">Documented source only</option>
         <option value="reclaimed_potable">Reclaimed + potable</option>
         <option value="surface_water">Surface water</option>
-        <option value="aquifer_municipal">Aquifer + municipal potable</option>
         <option value="unknown">Unknown</option>
       </select>
     </div>
@@ -519,9 +518,9 @@ const DATA = [
     "status_label": "Primary verified",
     "vintage_note": "Google 2026 Env Report, FY2025: 1,396.7 / 1,081.4",
     "water_source": {
-      "detail_href": "https://github.com/NMAIResearch/ai-water-tracker/blob/main/SOURCES.md",
-      "evidence_note": "Utility open records identify the MidAmerica Industrial Park intake on the Neosho River. No potable and reclaimed split is reported.",
-      "evidence_tier": "primary",
+      "detail_href": "https://github.com/NMAIResearch/ai-water-tracker/blob/main/SOURCES.md#per-row-sources",
+      "evidence_note": "The Frontier, 23 February 2026: “Google gets its water from the Neosho River through the state-owned MidAmerica Industrial Park.” No potable and reclaimed split is reported.",
+      "evidence_tier": "news_report",
       "potable_2024_Mgal": null,
       "potable_2025_Mgal": null,
       "reclaimed_2024_Mgal": null,
@@ -607,7 +606,7 @@ const DATA = [
     "status_label": "Primary verified",
     "vintage_note": "Google 2026 Env Report, FY2025: 440.6 / 367.1",
     "water_source": {
-      "detail_href": "https://github.com/NMAIResearch/ai-water-tracker/blob/main/AI_Water_Tracker_2026-08-08.md",
+      "detail_href": "https://github.com/NMAIResearch/ai-water-tracker/blob/main/AI_Water_Tracker_2026-08-08.md#layer-1b-the-second-reporting-year",
       "evidence_note": "Google reports both sources. The WCI uses total withdrawal, so the source split is a separate evidence layer.",
       "evidence_tier": "primary",
       "potable_2024_Mgal": 7.4,
@@ -739,15 +738,15 @@ const DATA = [
     "status_label": "Framework secondary",
     "vintage_note": "",
     "water_source": {
-      "detail_href": "https://github.com/NMAIResearch/ai-water-tracker/blob/main/SOURCES.md",
-      "evidence_note": "The reported current band includes Memphis Sand Aquifer draw and committed municipal drinking-water supply. No source-volume split is carried.",
-      "evidence_tier": "framework_secondary",
+      "detail_href": "https://github.com/NMAIResearch/ai-water-tracker/blob/main/SOURCES.md#per-row-sources",
+      "evidence_note": "No potable, reclaimed, surface-water or groundwater classification is carried for this seed row. Grid and reservoir fields are not used to infer it.",
+      "evidence_tier": "not_reported",
       "potable_2024_Mgal": null,
       "potable_2025_Mgal": null,
       "reclaimed_2024_Mgal": null,
       "reclaimed_2025_Mgal": null,
-      "source_class": "aquifer_municipal",
-      "source_label": "Aquifer + municipal potable",
+      "source_class": "unknown",
+      "source_label": "Unknown",
       "total_2024_Mgal": null,
       "total_2025_Mgal": null
     }
