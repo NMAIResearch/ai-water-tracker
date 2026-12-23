@@ -87,6 +87,21 @@ class PowerBiDataTests(unittest.TestCase):
                 )
 
 
+class MeasureTests(unittest.TestCase):
+    """Reads the text of the guide. The measures are not run, because Power BI is not here."""
+
+    def test_average_and_total_keep_a_filter_already_set_on_status(self):
+        guide = (PROJECT / "powerbi" / "BUILD_BRIEF.md").read_text(encoding="utf-8")
+        condition = "'ai_water_sites'[Status] <> \"%s\"" % PLANNING
+        measures = [line for line in guide.splitlines() if condition in line]
+        self.assertEqual(
+            [line.split(" = ")[0] for line in measures], ["Avg WCI", "Total Water Demand (ML/d)"])
+        for line in measures:
+            with self.subTest(measure=line.split(" = ")[0]):
+                # Without KEEPFILTERS, CALCULATE replaces the filter that a table by Status sets.
+                self.assertTrue(line.endswith(", KEEPFILTERS(%s))" % condition), line)
+
+
 class QueryTests(unittest.TestCase):
     """Queries 1 and 4 in SQLite, which reads both as they stand. DuckDB itself is not run here."""
 

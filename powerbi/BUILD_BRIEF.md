@@ -14,12 +14,12 @@ Operators = DISTINCTCOUNT('ai_water_sites'[Operator])
 Primary Verified = CALCULATE([Total Sites], 'ai_water_sites'[Status] = "Primary-verified")
 Planning Only = CALCULATE([Total Sites], 'ai_water_sites'[Status] = "Planning, not measured")
 % Primary Verified = DIVIDE([Primary Verified], [Total Sites])
-Avg WCI = CALCULATE(AVERAGE('ai_water_sites'[WCI]), 'ai_water_sites'[Status] <> "Planning, not measured")
-Total Water Demand (ML/d) = CALCULATE(SUM('ai_water_sites'[WaterDemand_ML_d]), 'ai_water_sites'[Status] <> "Planning, not measured")
+Avg WCI = CALCULATE(AVERAGE('ai_water_sites'[WCI]), KEEPFILTERS('ai_water_sites'[Status] <> "Planning, not measured"))
+Total Water Demand (ML/d) = CALCULATE(SUM('ai_water_sites'[WaterDemand_ML_d]), KEEPFILTERS('ai_water_sites'[Status] <> "Planning, not measured"))
 Hydro-Coupled Sites = CALCULATE([Total Sites], 'ai_water_sites'[HydroCoupled] = "Yes")
 ```
 
-The average and the total leave out the three planning rows. They keep Memphis, which is a secondary estimate and not a measurement.
+The average and the total leave out the three planning rows, so in a table by Status the planning group stays blank. They keep Memphis, which is a secondary estimate and not a measurement.
 
 ## Dashboard
 
