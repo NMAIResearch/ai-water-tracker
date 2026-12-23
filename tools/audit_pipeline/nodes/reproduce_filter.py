@@ -1,7 +1,7 @@
 # Release preparation used OpenAI Codex. The accompanying article lists the models and harnesses.
 """
 reproduce_filter.py - Node B: Deterministic scoring filter.
-Reconstructs Water Consumption Impact (WCI) index and relocation ledger values.
+Reconstructs Water Consumption Impact (WCI) index.
 """
 from typing import Dict, Any, Optional
 from state import DatasetRecord
@@ -21,7 +21,6 @@ def calculate_deterministic_wci(raw: Dict[str, Any]) -> Dict[str, float]:
     Computes:
       recomputed_WCI = (W / K) * r * PF
       consumptive_withdrawal = W * r
-      offsite_share_lo / hi = (PUE * EWIF) / (WUE + PUE * EWIF) [PUE ~ 1.15]
     """
     metrics = {}
     W = safe_float(raw.get("W_d_ML_d"))
@@ -39,20 +38,6 @@ def calculate_deterministic_wci(raw: Dict[str, Any]) -> Dict[str, float]:
             rel_delta = abs(recomputed_WCI - stated_WCI) / stated_WCI
             metrics["relative_delta"] = round(rel_delta, 4)
             metrics["stated_WCI"] = stated_WCI
-
-    # Layer 3: Relocation calculations
-    WUE = safe_float(raw.get("WUE_L_per_kWh")) or 1.8
-    EWIF_lo = safe_float(raw.get("EWIF_lo"))
-    EWIF_hi = safe_float(raw.get("EWIF_hi"))
-    pue = 1.15
-
-    if EWIF_lo is not None:
-        off_lo = pue * EWIF_lo
-        metrics["offsite_share_lo_pct"] = round((off_lo / (WUE + off_lo)) * 100.0, 1)
-
-    if EWIF_hi is not None:
-        off_hi = pue * EWIF_hi
-        metrics["offsite_share_hi_pct"] = round((off_hi / (WUE + off_hi)) * 100.0, 1)
 
     return metrics
 

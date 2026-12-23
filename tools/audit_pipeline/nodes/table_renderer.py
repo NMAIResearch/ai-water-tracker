@@ -1,7 +1,6 @@
 # Release preparation used OpenAI Codex. The accompanying article lists the models and harnesses.
 """
 table_renderer.py - Node E: Render empirical audit verification table.
-Complies with Rule 14 (numerator, denominator, N) and Rule 15 (baseline comparison).
 """
 from typing import Dict, Any
 from state import DatasetAuditState
@@ -45,7 +44,7 @@ def render_audit_markdown(ctx: DatasetAuditState) -> str:
                 category = anom.anomaly_category
                 break
 
-        status = "PASS" if not rec.is_anomalous else "DISCREPANCY"
+        status = "PASS" if not rec.is_anomalous else "NOT CHECKED" if category == "UNVERIFIED" else "DISCREPANCY"
         lines.append(f"| {rec.row_idx} | {rec.identifier} | {stated} | {computed} | {delta} | {category} | {status} |")
 
     if ctx.anomalies:

@@ -52,10 +52,24 @@ def node_isolate_anomalies(ctx: DatasetAuditState) -> DatasetAuditState:
                 )
                 ctx.anomalies.append(anom)
 
+        else:
+            is_anomaly = True
+            ctx.anomalies.append(AnomalyRecord(
+                row_idx=record.row_idx,
+                identifier=record.identifier,
+                field_name="stated_WCI",
+                stated_value=stated_wci or 0.0,
+                computed_value=computed_wci or 0.0,
+                relative_delta_pct=0.0,
+                tolerance_threshold=ctx.tolerance,
+                anomaly_category="UNVERIFIED",
+                note="Not checked: an input or the cited WCI is missing.",
+            ))
+
         # Check 2: Non-measured planning status
         if "planning_not_measured" in (source_tag, motive_tier) or "NOT_operational" in source_tag:
             is_anomaly = True
-            note = f"Row is a planning-only or non-operational estimate presented alongside measured figures ({source_tag})."
+            note = f"Row is a planning estimate presented alongside measured figures ({source_tag})."
             anom = AnomalyRecord(
                 row_idx=record.row_idx,
                 identifier=record.identifier,
