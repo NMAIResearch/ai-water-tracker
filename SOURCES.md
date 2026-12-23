@@ -1,6 +1,6 @@
 # Sources: AI Data-Centre Water Tracker
 
-*Parts of this report were artificially generated with AI assistance. The author read and approved the accompanying article for publication on 22 December 2026. The model and harness details appear under Conflict of interest and scope.*
+*Parts of this report were artificially generated with AI assistance. The author directed the work and approved this version for release. The model and harness details appear under Conflict of interest and scope.*
 
 Every input in `sites.csv` is named here and tagged by the standing of its source, so a
 reader can change an input, re-run `reproduce.py`, and see the index move. The point is
@@ -227,9 +227,9 @@ estimates rather than site measurements, and are tagged as such in `sites.csv`.
 
 ## Conflict of interest and scope
 
-The research question, method, source selection and analytical judgements are the author’s. AI tools assisted with data transcription, calculations, drafting and source checks. The providers have commercial interests in data-centre infrastructure. Google also operates sites in this study.
+AI tools assisted with data transcription, calculations, drafting and source checks. The providers have commercial interests in data-centre infrastructure. Google also operates sites in this study.
 
-For version 0.7, the author chose the three companies and decided which figures the tables hold. A Google model built the first table of figures. Anthropic models checked it against the sources, made the data file from it and wrote the new section. An OpenAI model assessed an earlier set of statements against source passages. A separate run of that model reviewed the revised statements, the changed text, the data file and Mistral’s two pictures. Both readings assessed the published material. They did not verify the companies’ own measurements. A further OpenAI run reviewed the passages changed after those readings, together with the revised data file and the earlier findings.
+For version 0.7, a Google model built the first table of figures. Anthropic models checked it against the sources, made the data file from it and wrote the new section. An OpenAI model assessed an earlier set of statements against source passages. A separate run of that model reviewed the revised statements, the changed text, the data file and Mistral’s two pictures. Both readings assessed the published material. They did not verify the companies’ own measurements. A further OpenAI run reviewed the passages changed after those readings, together with the revised data file and the earlier findings.
 
 OpenAI’s model reviewed figures published by its maker and by competitors. Google’s model helped to prepare a table with Google’s own figures. Google also supplied data for OpenAI’s report. Anthropic competes with all three companies in the tables.
 
