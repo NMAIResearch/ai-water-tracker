@@ -61,7 +61,7 @@ hand-curated snapshot of non-standardised public disclosures.
 
 No installation, no dependencies: Python 3 standard library only. Change any input
 in `sites.csv` and re-run. The exit code is non-zero if any row fails the
-reproduction check or lacks its cited WCI; such a row is listed apart and never
+reproduction check or lacks its cited WCI or an input; such a row is listed apart and never
 counted as reproduced. On the seed as shipped it is non-zero: one of Akinade
 et al.'s ten rows, Henderson, does not reproduce within
 tolerance, at 21%, because the paper prints its WCI as

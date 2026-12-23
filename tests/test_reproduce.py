@@ -75,6 +75,47 @@ class ComparedRowsTests(unittest.TestCase):
         self.assertFalse(any("10/10" in line for line in lines))
 
 
+class MissingInputTests(unittest.TestCase):
+    def blanked(self, location, *columns):
+        def blank(row):
+            if row["location"] == location:
+                row.update({column: "" for column in columns})
+        folder, path = seed_with(blank)
+        with folder:
+            return run(["--csv", str(path)])
+
+    def test_a_blank_input_does_not_stop_the_later_layers(self):
+        for column in ("W_d_ML_d", "PF", "r"):
+            with self.subTest(column=column):
+                code, lines = self.blanked("Midlothian, TX", column)
+                self.assertEqual(code, 1)
+                self.assertTrue(any(line.startswith("LAYER 3") for line in lines))
+
+    def test_a_blank_capacity_does_not_turn_the_failing_row_into_a_pass(self):
+        code, lines = self.blanked("Henderson, NV", "K_ML_d")
+        self.assertEqual(code, 1)
+        self.assertIn("Rows with a missing input, not checked: Google Henderson, NV", lines)
+
+    def test_a_planning_row_with_a_blank_input_is_named_too(self):
+        code, lines = self.blanked("Lebanon, IN", "K_ML_d")
+        self.assertIn("Rows with a missing input, not checked: Meta Lebanon, IN", lines)
+        self.assertTrue(any("Lebanon, IN" in line and "NO-INPUT" in line for line in lines))
+
+
+class PrintedFiguresTests(unittest.TestCase):
+    def test_henderson_is_not_shown_as_equal_to_its_cited_value(self):
+        _, lines = run(["--csv", str(PROJECT / "sites.csv")])
+        flagged = [line for line in lines if "calc=" in line]
+        self.assertEqual(len(flagged), 1)
+        self.assertIn("calc=0.0016 cited=0.002 (21% off; the cited value is rounded, "
+                      "and 0.0016 rounds to it)", flagged[0])
+        moved = [line.split() for line in lines if "Henderson, NV" in line and "+15.6%" in line]
+        self.assertEqual(moved[0][-3:], ["0.0016", "0.0018", "+15.6%"])
+
+    def test_a_real_disagreement_gets_no_rounding_note(self):
+        self.assertFalse(reproduce.rounds_to(0.4154, "0.44"))
+
+
 class DouglasYearOnYearTests(unittest.TestCase):
     def test_douglas_moves_before_rounding(self):
         code, lines = run(["--csv", str(PROJECT / "sites.csv")])
