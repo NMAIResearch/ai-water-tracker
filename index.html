@@ -1113,7 +1113,6 @@ render();
   var ico = document.getElementById('themeIcon');
   function apply(theme){
     html.setAttribute('data-theme', theme);
-    try { localStorage.setItem('nmai-theme', theme); } catch(e){}
     if(lbl && ico){
       if(theme === 'dark'){ lbl.textContent = 'THEME: DARK'; ico.textContent = '◐'; }
       else { lbl.textContent = 'THEME: LIGHT'; ico.textContent = '◑'; }
@@ -1124,7 +1123,9 @@ render();
   if(btn){
     btn.addEventListener('click', function(){
       var now = html.getAttribute('data-theme') || 'light';
-      apply(now === 'dark' ? 'light' : 'dark');
+      var next = now === 'dark' ? 'light' : 'dark';
+      apply(next);
+      try { localStorage.setItem('nmai-theme', next); } catch(e){}
     });
   }
 })();

@@ -75,6 +75,10 @@ class PageScriptTests(unittest.TestCase):
         self.assertIn("FY2025", ask('openSite("Henderson, NV"); years[1].on.click(); return made.detail.innerHTML;'))
         self.assertIn("No site selected", ask('openSite("Henderson, NV"); search("Iowa"); return made.detail.innerHTML;'))
 
+    def test_theme_is_saved_only_when_chosen(self):
+        self.assertEqual(ask("return saved;"), {})
+        self.assertEqual(ask("made.themeToggle.on.click(); return saved;"), {"nmai-theme": "dark"})
+
 
 if __name__ == "__main__":
     unittest.main()
