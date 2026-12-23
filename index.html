@@ -159,6 +159,8 @@
   }
   .segment button + button { border-left: 1px solid var(--line); }
   .segment button.active { color: var(--fill-fg); background: var(--fill); font-weight: bold; }
+  .search-note:not(:empty) { margin: 12px 0 0; padding: 11px 14px; background: var(--notice-bg); border: 1px solid var(--notice-bd); border-radius: 7px; font-size: 14px; }
+  .search-note button { margin-left: 4px; padding: 5px 12px; color: var(--blue); background: var(--panel); border: 1px solid var(--blue); border-radius: 6px; cursor: pointer; }
   .kpis {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -307,6 +309,7 @@
       <input id="search" type="search" placeholder="Google, Nevada..." autocomplete="off">
     </div>
   </section>
+  <div id="search-note" class="search-note" role="status"></div>
 
   <section class="kpis" aria-label="Current selection summary">
     <div class="kpi"><span class="kpi-label">Seed denominator</span><span class="kpi-value" id="kpi-seed">10</span><span class="kpi-note">Fixed rows from the framework</span></div>
@@ -859,7 +862,7 @@ const METRICS = {
   }
 };
 
-const state = { year: "fy2024", metric: "wci", status: "evidence", source: "all", search: "" };
+const state = { year: "fy2024", metric: "wci", status: "evidence", source: "all", search: "", selected: null };
 const els = {
   bars: document.getElementById("bars"),
   body: document.getElementById("table-body"),
@@ -878,16 +881,54 @@ function metricValue(row) {
   return METRICS[state.metric].value(row, state.year);
 }
 
+// sites.csv holds state codes only; these are the names a visitor may type instead.
+const STATE_NAMES = { GA: "Georgia", IA: "Iowa", IN: "Indiana", NV: "Nevada", OK: "Oklahoma", OR: "Oregon", TN: "Tennessee", TX: "Texas", VA: "Virginia" };
+
+function searchWords(text) {
+  return text.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+}
+
+// Every typed word must begin a word of the operator, the place or the full state name.
+function matchesSearch(row) {
+  const stateName = STATE_NAMES[row.location.split(", ").pop()] || "";
+  const county = / Co\./.test(row.location) ? "County" : "";
+  const known = searchWords([row.operator, row.location, county, stateName].join(" "));
+  return searchWords(state.search).every(word => known.some(item => item.startsWith(word)));
+}
+
 function selectedRows() {
-  const query = state.search.trim().toLowerCase();
   return DATA.filter(row => {
     if (state.status === "evidence" && row.status === "planning_not_measured") return false;
     if (!["all", "evidence"].includes(state.status) && row.status !== state.status) return false;
     const sourceClass = row.water_source.source_class;
     if (state.source === "documented" && sourceClass === "unknown") return false;
     if (!["all", "documented"].includes(state.source) && sourceClass !== state.source) return false;
-    if (query && !(row.operator + " " + row.location).toLowerCase().includes(query)) return false;
-    return true;
+    return matchesSearch(row);
+  });
+}
+
+// Says so when the search finds nothing, or finds sites that a filter hides.
+function renderSearchNote(rows) {
+  const note = document.getElementById("search-note");
+  const found = searchWords(state.search).length ? DATA.filter(matchesSearch) : [];
+  const hidden = found.filter(row => !rows.includes(row));
+  let html = "";
+  if (hidden.length) {
+    const names = hidden.map(row => row.operator + ", " + row.location + " (" + row.status_label.toLowerCase() + ")").join("; ");
+    html = (hidden.length === 1 ? "1 matching site is" : hidden.length + " matching sites are") +
+      " hidden by the filters above: " + escapeHTML(names) + '. <button type="button" id="show-hidden">Show ' + (hidden.length === 1 ? "it" : "them") + "</button>";
+  } else if (searchWords(state.search).length && !found.length) {
+    html = "None of the " + DATA.length + " sites matches this search.";
+  }
+  if (note.dataset.shown === html) return;
+  note.dataset.shown = html;
+  note.innerHTML = html;
+  const button = document.getElementById("show-hidden");
+  if (button) button.addEventListener("click", () => {
+    state.status = document.getElementById("status").value = "all";
+    state.source = document.getElementById("source").value = "all";
+    render();
+    document.getElementById("status").focus({preventScroll: true});
   });
 }
 
@@ -916,7 +957,7 @@ function showDetail(row) {
   const sourceLink = source.detail_href
     ? '<a href="' + escapeHTML(source.detail_href) + '" target="_blank" rel="noopener noreferrer">Open source detail</a>'
     : "No link carried";
-  els.detail.innerHTML =
+  const html =
     '<h3>' + escapeHTML(row.operator + ", " + row.location) + '</h3>' +
     statusBadge(row) + ' ' + sourceBadge(row) +
     '<dl>' +
@@ -932,7 +973,24 @@ function showDetail(row) {
     '</dl>' +
     '<p class="detail-note"><strong>Water-source evidence.</strong> ' + escapeHTML(source.evidence_note) + '</p>' +
     (row.vintage_note ? '<p class="detail-note"><strong>Vintage note.</strong> ' + escapeHTML(row.vintage_note) + '</p>' : '') +
-    (row.range_flag ? '<p class="detail-note"><strong>Range flag.</strong> ' + escapeHTML(row.range_flag) + '</p>' : '');
+    (row.range_flag ? '<p class="detail-note"><strong>About this figure.</strong> ' + escapeHTML(row.range_flag) + '</p>' : '');
+  setDetail(html);
+}
+
+// Written only when it changes, so that a screen reader does not repeat it at every key press.
+let shownDetail = null;
+function setDetail(html) {
+  if (html === shownDetail) return;
+  shownDetail = html;
+  els.detail.innerHTML = html;
+}
+
+// The panel follows the controls, and empties when its site is filtered out.
+function refreshDetail(rows) {
+  if (!state.selected) return;
+  if (rows.includes(state.selected)) { showDetail(state.selected); return; }
+  state.selected = null;
+  setDetail('<p class="detail-placeholder">No site selected.</p>');
 }
 
 function renderBars(rows) {
@@ -940,7 +998,7 @@ function renderBars(rows) {
   const available = rows.filter(row => metricValue(row) !== null).sort((a, b) => metricValue(b) - metricValue(a));
   const max = available.length ? Math.max(...available.map(metricValue)) : 0;
   if (!available.length) {
-    els.bars.innerHTML = '<p class="empty">No rows have this metric for the current selection.</p>';
+    els.bars.innerHTML = '<p class="empty">' + (rows.length ? "No rows have this metric for the current selection." : "No site to show.") + '</p>';
     return;
   }
   els.bars.innerHTML = available.map(row => {
@@ -1007,7 +1065,7 @@ function bindSiteButtons() {
   document.querySelectorAll("[data-index]").forEach(button => {
     button.addEventListener("click", () => {
       const row = DATA[Number(button.dataset.index)];
-      if (row) showDetail(row);
+      if (row) { state.selected = row; showDetail(row); }
     });
   });
 }
@@ -1026,6 +1084,8 @@ function render() {
   renderBars(rows);
   renderTable(rows);
   bindSiteButtons();
+  renderSearchNote(rows);
+  refreshDetail(rows);
 }
 
 document.querySelectorAll("[data-year]").forEach(button => {
