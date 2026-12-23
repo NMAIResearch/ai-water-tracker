@@ -3,13 +3,15 @@
 """release_marks.py: one version number and one release date for every place that shows them.
 
 RELEASE.json, at the top of the repository, holds the version and the date. The release
-step sets them there and then runs
+step sets them there, writes the new entry at the top of both version histories, starting
+"- **v{version} ({date}).** ", and then runs
 
     python3 tools/release_marks.py --write
 
 which writes each place listed in PLACES from that file. Without --write the tool only
 checks that every place shows the file's values, and exits 1 if one does not or if a place
-cannot be found. Stdlib only. Older version-history entries are history and are not places.
+cannot be found. Stdlib only. Older version-history entries are history and are not places:
+if the newest entry names another version, nothing is written and the tool exits 1.
 """
 import argparse
 import json
@@ -85,6 +87,9 @@ def places(root=ROOT):
                 rows.append((name, i, line, head, "kept text not found"))
                 continue
             have, rest = line[:k], line[k:]
+            if finder[0] == "after" and not line.startswith("- **v%s " % rel["version"]):
+                rows.append((name, i, line, head, "no entry for v%s yet; write it first" % rel["version"]))
+                continue
         rows.append((name, i, line, head + rest, "ok" if have == head else "differs"))
     return rows
 
