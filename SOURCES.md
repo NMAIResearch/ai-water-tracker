@@ -217,8 +217,7 @@ estimates rather than site measurements, and are tagged as such in `sites.csv`.
   AI-assistance disclosure moves to the front of this ledger and uses the wording of the EU
   AI Act Article 50(4) transparency duty.
 - **v0.3 (7 August 2026).** No figure, table or finding changed. This ledger was rebuilt as a
-  per-row source table; the round-by-round working trail behind it is kept separately and is
-  available on request. The claim that the Layer 3 finding is robust to the exact numbers was
+  per-row source table. The claim that the Layer 3 finding is robust to the exact numbers was
   withdrawn and replaced by the sensitivity above.
 - **v0.2 (7 August 2026).** Added Layer 1b, the FY2025 re-base with capacity and peaking held
   constant. Re-tagged Microsoft Wisconsin as planning rather than measured, taking the
@@ -229,30 +228,7 @@ estimates rather than site measurements, and are tagged as such in `sites.csv`.
 
 AI tools assisted with data transcription, calculations, drafting and source checks. The providers have commercial interests in data-centre infrastructure. Google also operates sites in this study.
 
-For version 0.7, a Google model built the first table of figures. Anthropic models checked it against the sources, made the data file from it and wrote the new section. An OpenAI model assessed an earlier set of statements against source passages. A separate run of that model reviewed the revised statements, the changed text, the data file and Mistral’s two pictures. Both readings assessed the published material. They did not verify the companies’ own measurements. A further OpenAI run reviewed the passages changed after those readings, together with the revised data file and the earlier findings.
-
-OpenAI’s model reviewed figures published by its maker and by competitors. Google’s model helped to prepare a table with Google’s own figures. Google also supplied data for OpenAI’s report. Anthropic competes with all three companies in the tables.
-
-| Provider, version 0.7 | Model versions | Harness | Harness version |
-| --- | --- | --- | --- |
-| Anthropic | Claude Opus 5.6 (new section, data file) | Claude Code | 2.1.355 (project decision record) |
-| Anthropic | Claude Opus 5.5 (checks of the table) | Claude Code | Unrecorded |
-| Google | Gemini 4 Neon (first table) | Antigravity | 1.5.31 (project decision record) |
-| OpenAI | GPT-6.3-Astra (the three outside readings) | Codex | 0.179.0 (run records) |
-
-The rest of the report was prepared for version 0.6 with the tools below.
-
-| Provider | Model versions | Harness | Documented workstation build |
-| --- | --- | --- | --- |
-| Anthropic | Claude Opus 5.5 and Claude Fable 5.2 (coordination) | Claude Code | 2.1.332 to 2.1.336 |
-| OpenAI | GPT-6.2 Sol and GPT-6.2 Astra | Codex | 0.174.0 |
-| Google | Gemini 4 Neon | Antigravity | 1.5.24 |
-
-Workstation snapshots from 2026-11-25 to 2026-12-05.
-
-The Claude Code range starts with a retained November installation. Codex and Antigravity were checked in the active sessions. Some earlier runs did not record their harness version.
-
-Earlier editions credit Anthropic Opus 4.8 to 5.0 for v0 through v0.4 and OpenAI GPT-5.6 Sol for v0.5.
+OpenAI’s model reviewed figures published by its maker and by competitors. Google’s model helped to prepare a table with Google’s own figures. Google also supplied data for OpenAI’s report. Anthropic competes with all three companies in the tables. [The paper](AI_Water_Tracker_2026-08-08.md#conflict-of-interest-and-scope) names the models and says what each of them did. The readings by OpenAI’s model assessed the published material; they did not verify the companies’ own measurements.
 
 The Verification section identifies the source of each input. The script checks the reconstructed index against Akinade et al.’s cited values. The FY2025 estimates, off-site shares and hydropower flags depend on the inputs and assumptions described in the report. Errors may remain in the text or code. This independent research carries no warranty under CC BY 4.0 and offers no investment advice.
 
